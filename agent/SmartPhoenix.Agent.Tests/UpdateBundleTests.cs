@@ -119,9 +119,10 @@ public class UpdateBundleTests : IDisposable
         Directory.CreateDirectory(src);
         File.WriteAllText(Path.Combine(src, "readme.txt"), "no app here");
         var dmg = Path.Combine(_root, "empty.dmg");
-        var create = Process.Start(new ProcessStartInfo("/usr/bin/hdiutil", ["create", "-volname", "Smart-PhoenixEmpty", "-srcfolder", src, "-format", "UDZO", dmg])
+        var create = Process.Start(new ProcessStartInfo("/usr/bin/hdiutil", ["create", "-volname", "Smart-PhoenixEmpty", "-srcfolder", src, "-fs", "HFS+", "-format", "UDZO", dmg])
             { RedirectStandardOutput = true, RedirectStandardError = true })!;
         await create.WaitForExitAsync();
+        Assert.Equal(0, create.ExitCode);
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             UpdateService.ExtractAppAsync(dmg, Path.Combine(_root, "never", "Smart-Phoenix.app"), CancellationToken.None));
