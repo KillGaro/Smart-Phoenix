@@ -9,6 +9,8 @@ const python = process.platform === 'win32' ? 'python' : 'python3';
 module.exports = defineConfig({
   testDir: __dirname,
   timeout: 30_000,
+  globalTimeout: 10 * 60_000,
+  maxFailures: process.env.CI ? 20 : 0,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: path.join(root, 'ui-test-report') }]] : 'list',
   use: {
