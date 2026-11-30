@@ -36,7 +36,7 @@ internal sealed class MacPasteboard : ITextPasteboard
     private const string Native = "Smart-PhoenixPasteboard";
     private enum Call { Pointer, PointerWithArgument, PointerWithThreeArguments, Integer, Size, BooleanOne, BooleanTwo }
 
-    [DllImport(Native, EntryPoint = "smart-phoenix_pasteboard_invoke")]
+    [DllImport(Native, EntryPoint = "smartphoenix_pasteboard_invoke")]
     private static extern int InvokeNative(nint receiver, nint selector, nuint a, nuint b, nuint c, Call call, out nuint value);
 
     private static nuint Invoke(nint receiver, nint selector, Call call, nuint a = 0, nuint b = 0, nuint c = 0)
