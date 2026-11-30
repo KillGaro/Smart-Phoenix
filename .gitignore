@@ -57,3 +57,5 @@ tools/ui-tests/test-results/
 *.log
 *.txt
 agent/SmartPhoenix.Agent/settings.before-cosmic.html
+agent/SmartPhoenix.Agent/Config.cs.before-public-releases
+.github/workflows/release.before-public-apk.yml

@@ -1068,6 +1068,8 @@ public sealed partial class ConfigStore(string path)
             c.Updates.Auto = false;
             c.Updates.Repo = "";
         }
+        if (string.IsNullOrWhiteSpace(c.Updates.Repo))
+            c.Updates.Repo = "KillGaro/Smart-Phoenix-Releases";
         c.Ping ??= new();
         c.Ping.Host = c.Ping.Host?.Trim() ?? "";
         if (c.Ping.Host.Length > 253 || c.Ping.Host.Any(ch => ch <= ' ' || ch > '~')) c.Ping.Host = PingMonitor.DefaultHost;
