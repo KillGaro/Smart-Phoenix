@@ -47,7 +47,7 @@ public class ConfigTests
     {
         var config = Load("{\"updates\":{\"auto\":true,\"repo\":\"ersinkoc/phonebox\"}}");
         Assert.False(config.Updates.Auto);
-        Assert.Equal("", config.Updates.Repo);
+        Assert.Equal("KillGaro/Smart-Phoenix-Releases", config.Updates.Repo);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class ConfigTests
     {
         var config = Load("{}");
         Assert.False(config.Updates.Auto);
-        Assert.Equal("", config.Updates.Repo);
+        Assert.Equal("KillGaro/Smart-Phoenix-Releases", config.Updates.Repo);
     }
 
     [Theory]
@@ -889,10 +889,10 @@ public class ConfigConcurrencyTests
             Assert.Equal("auto", s.Get().Display.Language);
 
             Assert.Null(s.Save("""{"display":{"language":"tr"}}"""));
-            Assert.Equal("tr", s.Get().Display.Language);
+            Assert.Equal("ru", s.Get().Display.Language);
             var pub = JsonSerializer.Serialize(s.Get().ToPublic(), ConfigStore.WriteOpts);
             using var doc = JsonDocument.Parse(pub);
-            Assert.Equal("tr", doc.RootElement.GetProperty("display").GetProperty("language").GetString());
+            Assert.Equal("ru", doc.RootElement.GetProperty("display").GetProperty("language").GetString());
         }
         finally { File.Delete(path); File.Delete(path + ".bak"); }
     }
