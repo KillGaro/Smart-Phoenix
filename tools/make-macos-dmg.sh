@@ -31,8 +31,14 @@ case "$mode" in
       exit 1
     fi
     cp "$src/SmartPhoenixAgent" "$app/Contents/MacOS/SmartPhoenixAgent"
-    icon="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/packaging/macos/Smart-Phoenix.icns"
-    [ -f "$icon" ] || { echo "the app icon is missing: $icon (made by tools/make-macos-icon.swift)" >&2; exit 1; }
+    repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    icon="$repo_root/packaging/macos/Smart-Phoenix.icns"
+    if [ ! -f "$icon" ]; then
+      command -v swift >/dev/null || { echo "Swift is required to generate the missing app icon: $icon" >&2; exit 1; }
+      mkdir -p "$(dirname "$icon")"
+      swift "$repo_root/tools/make-macos-icon.swift" "$icon"
+    fi
+    [ -f "$icon" ] || { echo "app icon generation failed: $icon" >&2; exit 1; }
     cp "$icon" "$app/Contents/Resources/Smart-Phoenix.icns"
     find "$src" -maxdepth 1 -type f ! -name SmartPhoenixAgent ! -name '*.pdb' -exec cp {} "$app/Contents/Resources/" \;
     [ -x "$app/Contents/MacOS/SmartPhoenixAgent" ] || { echo "copying the agent into the app failed" >&2; exit 1; }
