@@ -3,32 +3,7 @@
 <h1 align="center">Smart-Phoenix</h1>
 
 
-<p align="center">
-  <a href="../README.md">English</a> ·
-  <a href="README.tr.md">Türkçe</a> ·
-  <a href="README.de.md">Deutsch</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.it.md">Italiano</a> ·
-  <a href="README.pt.md">Português</a> ·
-  <a href="README.pt-BR.md">Português (Brasil)</a> ·
-  <a href="README.ro.md">Română</a> ·
-  <a href="README.nl.md">Nederlands</a> ·
-  <a href="README.pl.md">Polski</a> ·
-  <b>Русский</b> ·
-  <a href="README.el.md">Ελληνικά</a> ·
-  <a href="README.vi.md">Tiếng Việt</a> ·
-  <a href="README.zh.md">中文 (简体)</a> ·
-  <a href="README.ja.md">日本語</a> ·
-  <a href="README.ko.md">한국어</a> ·
-  <a href="README.id.md">Bahasa Indonesia</a> ·
-  <a href="README.th.md">ไทย</a> ·
-  <a href="README.uk.md">Українська</a> ·
-  <a href="README.hi.md">हिन्दी</a> ·
-  <a href="README.cs.md">Čeština</a> ·
-  <a href="README.ar.md">العربية</a> ·
-  <a href="README.zh-Hant.md">中文（繁體）</a>
-</p>
+<p align="center">  <a href="../README.md">English</a> · <b>Русский</b> </p>
 > **Smart-Phoenix fork notice:** This fork has no releases published yet. The download/setup links below refer to upstream PhoneBox, not Smart-Phoenix builds. Use the root README and `BUILD-*.bat` scripts to build this fork locally.
 
 
