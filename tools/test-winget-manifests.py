@@ -1,0 +1,21 @@
+"""Exercise release manifest generation without writing a real version."""
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+GENERATOR = pathlib.Path(__file__).resolve().parents[1] / 'packaging/winget/make-manifests.py'
+
+with tempfile.TemporaryDirectory() as tmp:
+    generator = pathlib.Path(shutil.copyfile(GENERATOR, pathlib.Path(tmp, GENERATOR.name)))
+    version = '0.0.1'
+    env = dict(__import__('os').environ, SMARTPHOENIX_WINGET_PUBLISHER='testpublisher', SMARTPHOENIX_REPOSITORY='testowner/testrepo')
+    subprocess.run([sys.executable, str(generator), version, 'a' * 64], check=True, env=env)
+    directory = pathlib.Path(tmp, 'manifests/t/testpublisher/Smart-Phoenix', version)
+    locale = (directory / 'testpublisher.Smart-Phoenix.locale.en-US.yaml').read_text(encoding='utf-8')
+    installer = (directory / 'testpublisher.Smart-Phoenix.installer.yaml').read_text(encoding='utf-8')
+    notes = f'ReleaseNotesUrl: https://github.com/testowner/testrepo/releases/tag/v{version}'
+    assert notes in locale.splitlines(), 'WinGet default locale must carry the release notes URL'
+    assert notes not in installer.splitlines(), 'WinGet installer has no release notes field'
+    print('PASS: WinGet release notes live in the default locale')

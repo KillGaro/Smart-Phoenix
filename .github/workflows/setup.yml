@@ -1,0 +1,26 @@
+name: Local setup wrappers
+on:
+  push:
+    paths: [setup.ps1, setup.sh, scripts/install.ps1, scripts/install.sh, tools/test-unix-setup-phone.py, tools/test-windows-setup-phone.ps1, .github/workflows/setup.yml]
+  pull_request:
+    paths: [setup.ps1, setup.sh, scripts/install.ps1, scripts/install.sh, tools/test-unix-setup-phone.py, tools/test-windows-setup-phone.ps1, .github/workflows/setup.yml]
+  workflow_dispatch:
+jobs:
+  unix:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n setup.sh scripts/install.sh scripts/uninstall.sh
+      - run: python3 tools/test-unix-setup-phone.py
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $issues = Invoke-ScriptAnalyzer -Path setup.ps1, scripts/install.ps1 -Severity Error, ParseError
+          if ($issues) { $issues | Format-List; exit 1 }
+          .\tools\test-windows-setup-phone.ps1
