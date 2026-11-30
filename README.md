@@ -9,8 +9,6 @@ PC stats, AI coding sessions, music and touch controls over USB or Wi-Fi.<br>
 Windows, Linux and macOS. No root, Smart-Phoenix account or cloud service required.</p>
 
 <p align="center">
-  <a href="https://ersinkoc.github.io/phonebox/"><b>Upstream demo</b></a> ·
-  <a href="https://github.com/ersinkoc/phonebox"><b>Upstream source</b></a> ·
   <a href="#quick-start"><b>Quick start</b></a>
 </p>
 
