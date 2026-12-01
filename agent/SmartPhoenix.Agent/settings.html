@@ -2423,9 +2423,10 @@ function renderCanvas(plan = null) {
       startDrag(e, w, i, 'resize');
     });
     el.addEventListener('click', () => {
-      if (selWidget === i) return;
       selWidget = i;
+      canvas.querySelectorAll('.wb').forEach((b) => b.classList.toggle('sel', b.dataset.i === String(i)));
       renderInspector();
+      // Keep the canvas selection in sync even when pointerdown already selected this widget.
       canvas.querySelectorAll('.wb').forEach((b) => b.classList.toggle('sel', b.dataset.i === String(i)));
     });
 
@@ -2540,6 +2541,9 @@ function startDrag(e, w, i, mode) {
   try { canvas.setPointerCapture(pointerId); } catch (_) {}
   const onPointerMove = (ev) => { if (ev.pointerId === pointerId) onMove(ev); };
   const cleanup = () => {
+    canvas.removeEventListener('pointermove', onPointerMove, true);
+    canvas.removeEventListener('pointerup', onUp, true);
+    canvas.removeEventListener('pointercancel', onCancel, true);
     window.removeEventListener('pointermove', onPointerMove, true);
     window.removeEventListener('pointerup', onUp, true);
     window.removeEventListener('pointercancel', onCancel, true);
@@ -2562,6 +2566,11 @@ function startDrag(e, w, i, mode) {
     cleanup();
     if (started && plan) renderCanvas();
   };
+  // Pointer capture retargets events to the canvas. Handle them there as well as on window
+  // so drag/resize completion survives the browser's pointer-capture retargeting.
+  canvas.addEventListener('pointermove', onPointerMove, true);
+  canvas.addEventListener('pointerup', onUp, true);
+  canvas.addEventListener('pointercancel', onCancel, true);
   window.addEventListener('pointermove', onPointerMove, true);
   window.addEventListener('pointerup', onUp, true);
   window.addEventListener('pointercancel', onCancel, true);
@@ -5193,6 +5202,7 @@ async function loadInfo() {
     osName = i.os || 'windows';
     if (osName !== osBefore && $('controlSettings')?.childElementCount) renderControlSettings(); // the listening switch is per system
     $('lhmHelp').hidden = osName !== 'windows';
+    renderLhmSetup();
     const lhm = i.sensors?.lhm;
     const lhmStatus = $('lhmStatus');
     const lhmKey = lhm === 'connected' ? 's.lhm.connected' : lhm === 'unavailable' ? 's.lhm.unavailable' : 's.lhm.checking';
