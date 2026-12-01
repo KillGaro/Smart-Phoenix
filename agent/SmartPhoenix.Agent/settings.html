@@ -2414,7 +2414,20 @@ function renderCanvas(plan = null) {
       h('div', { class: 'wb-in' }, h('span', { class: 'wb-ico' }, rich(d.icon)), h('b', {}, d.name), h('small', {}, widgetSummary(w))),
       h('span', { class: 'rz', title: 'Resize' }));
     el.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${hh} / span ${ww}`;
-    el.addEventListener('pointerdown', (e) => startDrag(e, w, i, e.target.closest('.rz') ? 'resize' : 'move'));
+    el.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.rz')) return;
+      startDrag(e, w, i, 'move');
+    });
+    el.querySelector('.rz').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      startDrag(e, w, i, 'resize');
+    });
+    el.addEventListener('click', () => {
+      if (selWidget === i) return;
+      selWidget = i;
+      renderInspector();
+      canvas.querySelectorAll('.wb').forEach((b) => b.classList.toggle('sel', b.dataset.i === String(i)));
+    });
 
     if (w.type === 'stack') {
       el.addEventListener('dragover', (e) => {
@@ -2470,8 +2483,8 @@ function renderCanvas(plan = null) {
 }
 
 function startDrag(e, w, i, mode) {
-  e.preventDefault();
   const canvas = $('canvas'), p = curPage(), d = widgetDef(w.type);
+  if (e.cancelable) e.preventDefault();
   if (selWidget !== i) { selWidget = i; renderInspector(); }
   canvas.querySelectorAll('.wb').forEach((b) => b.classList.toggle('sel', b.dataset.i === String(i)));
   // Upright on the automatic layout a click only selects. Once the pointer really moves, the canvas shows the places

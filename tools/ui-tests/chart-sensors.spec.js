@@ -23,25 +23,17 @@ test('every chart area is painted before the first metric line', async ({ page }
 
 test('Pages shows Windows sensor setup and the state reported by the agent', async ({ page }) => {
   let info = { os: 'windows', sensors: { lhm: 'unavailable' }, devices: [], version: 'test' };
-  await page.addInitScript((initialInfo) => {
-    const nativeFetch = window.fetch.bind(window);
-    window.__sensorTestInfo = initialInfo;
-    window.fetch = (input, init) => {
-      const url = new URL(typeof input === 'string' ? input : input.url, location.href);
-      if (url.pathname === '/api/info' && window.__sensorTestInfo) {
-        return Promise.resolve(new Response(JSON.stringify(window.__sensorTestInfo), {
-          status: 200, headers: { 'Content-Type': 'application/json' },
-        }));
-      }
-      return nativeFetch(input, init);
-    };
-  }, info);
+  await page.route('**/api/info**', route => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify(info),
+  }));
   await page.goto('/settings/');
   const help = page.locator('#lhmHelp');
   await expect(help.getByRole('status')).toHaveText('Sensor source unavailable');
   const report = async (os, lhm) => {
     info = { os, sensors: { lhm }, devices: [], version: 'test' };
-    await page.evaluate((value) => { window.__sensorTestInfo = value; }, info);
+    await page.route('**/api/info**', route => route.fulfill({
+      status: 200, contentType: 'application/json', body: JSON.stringify(info),
+    }));
     await page.evaluate(() => loadInfo());
   };
   await report('windows', 'unavailable');
