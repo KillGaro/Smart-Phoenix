@@ -2539,7 +2539,14 @@ function startDrag(e, w, i, mode) {
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
     if (moved) { changed(); if (converted) renderCanvas(); renderInspector(); }
-    else if (started && plan) renderCanvas(); // nothing changed: back to the automatic layout
+    else {
+      // A pointer click selects the widget even when the browser suppresses the synthetic click
+      // after a pointerdown handler; automatic upright stays automatic until an actual drag.
+      selWidget = i;
+      canvas.querySelectorAll('.wb').forEach((b) => b.classList.toggle('sel', b.dataset.i === String(i)));
+      renderInspector();
+      if (started && plan) renderCanvas();
+    }
   };
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
@@ -3453,13 +3460,25 @@ $('installApp').onclick = async () => {
 let immichAlbums = [];   // the last list the agent sent; the chosen album is shown against it, also after Apply JSON or Revert
 let immichFor = '';      // the address and key that list was loaded with (compared in memory, never put in the page)
 let immichLoadSeq = 0;   // the newest Load albums request: an older answer is dropped
+let immichPendingFor = '';
+let immichAbort = null;
 const immichConnection = () => JSON.stringify([cfg.photos.immichUrl, cfg.photos.immichKey]);
+function invalidateImmichConnection() {
+  immichLoadSeq++;
+  immichAbort?.abort();
+  immichAbort = null;
+  immichPendingFor = '';
+  immichAlbums = [];
+  immichFor = '';
+  $('photosImmichState').textContent = '';
+  fillAlbums([], cfg.photos.immichAlbum, cfg.photos.immichAlbumName);
+}
 function renderPhotoSource() {
   const immich = cfg.photos.source === 'immich';
   $('photosFolderBox').hidden = immich;
   $('photosImmichBox').hidden = !immich;
-  // another server (or key) has other albums: the list is kept only for the connection it came from
-  if (immichAlbums.length && immichFor !== immichConnection()) { immichAlbums = []; immichFor = ''; $('photosImmichState').textContent = ''; }
+  // Both cached results and in-flight requests belong to one exact address/key pair.
+  if ((immichFor && immichFor !== immichConnection()) || (immichPendingFor && immichPendingFor !== immichConnection())) invalidateImmichConnection();
   fillAlbums(immichAlbums, cfg.photos.immichAlbum, cfg.photos.immichAlbumName);
 }
 function fillAlbums(albums, current, currentName) {
@@ -3474,6 +3493,10 @@ function fillAlbums(albums, current, currentName) {
   }
   sel.value = current || '';
 }
+for (const field of ['photosImmichUrl', 'photosImmichKey']) {
+  $(field).addEventListener('input', invalidateImmichConnection);
+  $(field).addEventListener('change', invalidateImmichConnection);
+}
 $('photosImmichAlbum').onchange = () => {
   const o = $('photosImmichAlbum').selectedOptions[0];
   cfg.photos.immichAlbum = o ? o.value : '';
@@ -3484,23 +3507,30 @@ $('photosImmichLoad').onclick = async () => {
   const state = $('photosImmichState');
   const conn = immichConnection(), seq = ++immichLoadSeq;
   state.textContent = t('s.js.immichLoading');
-  // the agent gives up on the server after 30 s; this is a little longer, so a lost agent doesn't leave "Loading…" for good
+  // Keep requests concurrent so the newest response wins, but invalidate all of them when credentials change.
   const abort = new AbortController();
+  immichAbort = abort;
+  immichPendingFor = conn;
   const timer = setTimeout(() => abort.abort(), 35000);
   try {
     const r = await (await fetch('/api/immich/albums', { method: 'POST', signal: abort.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: cfg.photos.immichUrl, key: cfg.photos.immichKey }) })).json();
-    if (seq !== immichLoadSeq) return; // a newer request is the one that counts
+    if (seq !== immichLoadSeq) return; // a newer request or changed connection is the one that counts
     if (conn !== immichConnection()) { state.textContent = ''; return; } // the address or key changed while it was out
     if (r.error) { state.textContent = r.error; return; }
     immichAlbums = r.albums;
     immichFor = conn;
+    immichPendingFor = '';
     fillAlbums(immichAlbums, cfg.photos.immichAlbum, cfg.photos.immichAlbumName);
     state.textContent = r.albums.length ? t('s.js.immichCount', { n: r.albums.length }) : t('s.js.immichNone');
   } catch (_) {
     // only the newest request speaks for the status; if the address or key changed meanwhile, there is nothing to report for it
     if (seq === immichLoadSeq) state.textContent = conn === immichConnection() ? t('s.js.immichFailed') : '';
   }
-  finally { clearTimeout(timer); }
+  finally {
+    clearTimeout(timer);
+    if (immichAbort === abort) immichAbort = null;
+    if (immichPendingFor === conn && seq === immichLoadSeq) immichPendingFor = '';
+  }
 };
 $('haTest').onclick = async () => {
   $('haState').textContent = 'checking…';
