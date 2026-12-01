@@ -74,8 +74,7 @@ test('a timer in a stack rings when another page is active', async ({ page }) =>
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#dots i').nth(2)).toHaveClass('on');
-  const later = await page.evaluate(() => Date.now() + 62_000);
-  await page.clock.setSystemTime(later);
+  await page.clock.fastForward(62_000);
   await expect(page.locator('#dots i').nth(2)).toHaveClass('on');
   await page.evaluate(async () => (await import('/panel/main.js')).emit('tick'));
   await expect(page.locator('#toast')).toContainText('Time is up', { timeout: 1200 });

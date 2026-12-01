@@ -23,14 +23,15 @@ test('every chart area is painted before the first metric line', async ({ page }
 
 test('Pages shows Windows sensor setup and the state reported by the agent', async ({ page }) => {
   let info = { os: 'windows', sensors: { lhm: 'unavailable' }, devices: [], version: 'test' };
-  await page.route('**/api/info', route => route.fulfill({ json: info }));
+  await page.route('**/api/info*', route => route.fulfill({ json: { ...info, sensors: { ...info.sensors } } }));
   await page.goto('/settings/');
+  const help = page.locator('#lhmHelp');
+  await expect(help.getByRole('status')).toHaveText('Sensor source unavailable');
   const report = async (os, lhm) => {
     info = { os, sensors: { lhm }, devices: [], version: 'test' };
     await page.evaluate(() => loadInfo());
   };
   await report('windows', 'unavailable');
-  const help = page.locator('#lhmHelp');
   await expect(help).toBeVisible();
   await expect(help).toContainText('Options › Remote Web Server › Run on port 8085');
   await expect(help.getByRole('link', { name: 'LibreHardwareMonitor' })).toHaveAttribute('href',
