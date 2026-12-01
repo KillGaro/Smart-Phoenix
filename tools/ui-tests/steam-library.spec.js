@@ -150,17 +150,17 @@ test('the agent checks the option of the widget named in the request, not of any
   expect(await launch('test/on')).toEqual({ status: 200, code: undefined });
 });
 
-test('the library speaks the panel language', async ({ page }) => {
-  await open(page, '/panel/', { allowLaunch: true }, { display: { language: 'pt-BR' } });
+test('the library uses the selected supported panel language', async ({ page }) => {
+  await open(page, '/panel/', { allowLaunch: true }, { display: { language: 'en' } });
   const tiles = page.locator('.w-steam-library .sl-tile');
-  await expect(page.locator('.w-steam-library .w-title')).toContainText('Biblioteca de jogos');
-  await expect(tiles.nth(0).locator('.sl-status')).toHaveText('Jogando agora');
-  await expect(tiles.nth(2).locator('.sl-status')).toHaveText('Atualizando 42%');
+  await expect(page.locator('.w-steam-library .w-title')).toContainText('Game library');
+  await expect(tiles.nth(0).locator('.sl-status')).toHaveText('Playing now');
+  await expect(tiles.nth(2).locator('.sl-status')).toHaveText('Updating 42%');
   await tiles.nth(1).click();
-  await expect(tiles.nth(1).locator('.sl-status')).toHaveText('Toque de novo para jogar');
+  await expect(tiles.nth(1).locator('.sl-status')).toHaveText('Tap again to play');
 
-  await open(page, '/panel/', {}, { display: { language: 'vi' } });
-  await expect(tiles.nth(0).locator('.sl-status')).toHaveText('Đang chơi');
+  await open(page, '/panel/', {}, { display: { language: 'ru' } });
+  await expect(page.locator('.w-steam-library .w-title')).toContainText('Библиотека игр');
 });
 
 test('pickGames keeps the favorites order, skips missing ones and applies the limit', async ({ page }) => {

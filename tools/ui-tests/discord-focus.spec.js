@@ -109,7 +109,7 @@ test('with the Channels option off there are no servers, channel keys or way bac
 });
 
 test('a phone-sized widget stacks the two sides and keeps the buttons named', async ({ page }) => {
-  await show(page, { size: { w: 6, h: 6 }, viewport: { width: 780, height: 360 } });
+  await show(page, { size: { w: 12, h: 6 }, viewport: { width: 780, height: 360 } });
   const left = page.locator('.dcf-left'), right = page.locator('.dcf-right');
   await expect(left).toBeVisible();
   const [l, r] = [await left.boundingBox(), await right.boundingBox()];

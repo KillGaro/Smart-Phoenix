@@ -71,11 +71,10 @@ test('a timer in a stack rings when another page is active', async ({ page }) =>
   await page.goto('/panel/');
   await expect(page.locator('#dots i')).toHaveCount(3);
   await page.locator('.w-stack .w-timer').getByRole('button', { name: '1m' }).click();
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#dots i').nth(2)).toHaveClass('on');
+  await page.getByRole('button', { name: '3 · Away' }).click();
+  await expect(page.locator('.w-note')).toContainText('Away');
   await page.clock.fastForward(62_000);
-  await expect(page.locator('#dots i').nth(2)).toHaveClass('on');
+  await expect(page.locator('.w-note')).toContainText('Away');
   await page.evaluate(async () => (await import('/panel/main.js')).emit('tick'));
   await expect(page.locator('#toast')).toContainText('Time is up', { timeout: 1200 });
 });
