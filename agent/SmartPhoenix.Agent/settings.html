@@ -2415,10 +2415,19 @@ function renderCanvas(plan = null) {
       h('span', { class: 'rz', title: 'Resize' }));
     el.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${hh} / span ${ww}`;
     el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || e.target.closest('.rz')) return;
+      startDrag(e, w, i, 'move');
+    });
+    el.addEventListener('mousedown', (e) => {
       if (e.target.closest('.rz')) return;
       startDrag(e, w, i, 'move');
     });
     el.querySelector('.rz').addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      e.stopPropagation();
+      startDrag(e, w, i, 'resize');
+    });
+    el.querySelector('.rz').addEventListener('mousedown', (e) => {
       e.stopPropagation();
       startDrag(e, w, i, 'resize');
     });
@@ -2537,6 +2546,7 @@ function startDrag(e, w, i, mode) {
     }
   };
   // Capture on the persistent canvas, not the widget: the first upright drag re-renders its children.
+  const isMouse = e.type === 'mousedown' || e.pointerType === 'mouse';
   const pointerId = e.pointerId;
   const onPointerMove = (ev) => { if (ev.pointerId === pointerId) onMove(ev); };
   const finish = () => {
@@ -2567,11 +2577,14 @@ function startDrag(e, w, i, mode) {
   };
   // Listen to pointer events and mouse fallbacks. Some embedded WebViews do not deliver the
   // complete PointerEvent sequence for mouse-driven resize handles; mouse events preserve drag.
-  document.addEventListener('pointermove', onPointerMove, true);
-  document.addEventListener('pointerup', onUp, true);
-  document.addEventListener('pointercancel', onCancel, true);
-  document.addEventListener('mousemove', onMouseMove, true);
-  document.addEventListener('mouseup', onMouseUp, true);
+  if (isMouse) {
+    document.addEventListener('mousemove', onMouseMove, true);
+    document.addEventListener('mouseup', onMouseUp, true);
+  } else {
+    document.addEventListener('pointermove', onPointerMove, true);
+    document.addEventListener('pointerup', onUp, true);
+    document.addEventListener('pointercancel', onCancel, true);
+  }
 }
 
 let palQuery = '';
