@@ -2414,7 +2414,7 @@ function renderCanvas(plan = null) {
       h('div', { class: 'wb-in' }, h('span', { class: 'wb-ico' }, rich(d.icon)), h('b', {}, d.name), h('small', {}, widgetSummary(w))),
       h('span', { class: 'rz', title: 'Resize' }));
     el.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${hh} / span ${ww}`;
-    el.addEventListener('pointerdown', (e) => startDrag(e, w, i, e.target.classList.contains('rz') ? 'resize' : 'move'));
+    el.addEventListener('pointerdown', (e) => startDrag(e, w, i, e.target.closest('.rz') ? 'resize' : 'move'));
 
     if (w.type === 'stack') {
       el.addEventListener('dragover', (e) => {

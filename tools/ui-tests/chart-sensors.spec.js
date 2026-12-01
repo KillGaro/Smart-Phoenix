@@ -23,9 +23,9 @@ test('every chart area is painted before the first metric line', async ({ page }
 
 test('Pages shows Windows sensor setup and the state reported by the agent', async ({ page }) => {
   let info = { os: 'windows', sensors: { lhm: 'unavailable' }, devices: [], version: 'test' };
-  await page.addInitScript(() => {
+  await page.addInitScript((initialInfo) => {
     const nativeFetch = window.fetch.bind(window);
-    window.__sensorTestInfo = null;
+    window.__sensorTestInfo = initialInfo;
     window.fetch = (input, init) => {
       const url = new URL(typeof input === 'string' ? input : input.url, location.href);
       if (url.pathname === '/api/info' && window.__sensorTestInfo) {
@@ -35,8 +35,7 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
       }
       return nativeFetch(input, init);
     };
-  });
-  await page.evaluate((value) => { window.__sensorTestInfo = value; }, info);
+  }, info);
   await page.goto('/settings/');
   const help = page.locator('#lhmHelp');
   await expect(help.getByRole('status')).toHaveText('Sensor source unavailable');
