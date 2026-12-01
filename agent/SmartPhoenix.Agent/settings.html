@@ -121,7 +121,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .wb small { font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 @container (max-height: 52px) { .wb small { display: none; } }
 @container (max-height: 36px) { .wb b { display: none; } }
-.rz { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, var(--accent) 50%); border-bottom-right-radius: 8px; opacity: .7; }
+.rz { position: absolute; z-index: 3; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none; pointer-events: auto; background: linear-gradient(135deg, transparent 50%, var(--accent) 50%); border-bottom-right-radius: 8px; opacity: .7; }
 .ed-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .palette { display: grid; grid-template-columns: 1fr; gap: 2px; max-height: 620px; overflow-y: auto; }
 .pal-cat { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 10px 0 2px 8px; }
@@ -2484,7 +2484,6 @@ function renderCanvas(plan = null) {
 
 function startDrag(e, w, i, mode) {
   const canvas = $('canvas'), p = curPage(), d = widgetDef(w.type);
-  if (e.cancelable) e.preventDefault();
   if (selWidget !== i) { selWidget = i; renderInspector(); }
   canvas.querySelectorAll('.wb').forEach((b) => b.classList.toggle('sel', b.dataset.i === String(i)));
   // Upright on the automatic layout a click only selects. Once the pointer really moves, the canvas shows the places
@@ -2509,6 +2508,7 @@ function startDrag(e, w, i, mode) {
     if (stuck) return;
     if (!started) {
       if (Math.abs(ev.clientX - sx) < slopX && Math.abs(ev.clientY - sy) < slopY) return;
+      if (ev.cancelable) ev.preventDefault();
       started = true;
       // a widget that would be left off the page's own layout cannot be dragged there; it is listed under the canvas
       if (!begin()) { stuck = true; return; }
@@ -3493,9 +3493,10 @@ function fillAlbums(albums, current, currentName) {
   }
   sel.value = current || '';
 }
-for (const field of ['photosImmichUrl', 'photosImmichKey']) {
-  $(field).addEventListener('input', invalidateImmichConnection);
-  $(field).addEventListener('change', invalidateImmichConnection);
+for (const selector of ['[data-bind="photos.immichUrl"]', '[data-bind="photos.immichKey"]']) {
+  const field = document.querySelector(selector);
+  field?.addEventListener('input', invalidateImmichConnection);
+  field?.addEventListener('change', invalidateImmichConnection);
 }
 $('photosImmichAlbum').onchange = () => {
   const o = $('photosImmichAlbum').selectedOptions[0];
