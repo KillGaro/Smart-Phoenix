@@ -2539,34 +2539,39 @@ function startDrag(e, w, i, mode) {
   // Capture on the persistent canvas, not the widget: the first upright drag re-renders its children.
   const pointerId = e.pointerId;
   const onPointerMove = (ev) => { if (ev.pointerId === pointerId) onMove(ev); };
-  const cleanup = () => {
-    window.removeEventListener('pointermove', onPointerMove, true);
-    window.removeEventListener('pointerup', onUp, true);
-    window.removeEventListener('pointercancel', onCancel, true);
-  };
-  const onUp = (ev) => {
-    if (ev.pointerId !== pointerId) return;
+  const finish = () => {
     cleanup();
     if (moved) { changed(); if (converted) renderCanvas(); renderInspector(); }
     else {
-      // A pointer click selects the widget even when the browser suppresses the synthetic click
-      // after a pointerdown handler; automatic upright stays automatic until an actual drag.
+      // A click selects the widget without converting the automatic upright layout into a saved one.
       selWidget = i;
       canvas.querySelectorAll('.wb').forEach((b) => b.classList.toggle('sel', b.dataset.i === String(i)));
       renderInspector();
       if (started && plan) renderCanvas();
     }
   };
+  const cleanup = () => {
+    window.removeEventListener('pointermove', onPointerMove, true);
+    window.removeEventListener('pointerup', onUp, true);
+    window.removeEventListener('pointercancel', onCancel, true);
+    window.removeEventListener('mousemove', onMouseMove, true);
+    window.removeEventListener('mouseup', onMouseUp, true);
+  };
+  const onUp = (ev) => { if (ev.pointerId === pointerId) finish(); };
+  const onMouseUp = () => finish();
+  const onMouseMove = (ev) => onMove(ev);
   const onCancel = (ev) => {
     if (ev.pointerId !== pointerId) return;
     cleanup();
     if (started && plan) renderCanvas();
   };
-  // Observe pointer events at window level without capturing them: pointer capture retargets
-  // the eventual click away from the widget and can suppress its normal selection handler.
+  // Listen to pointer events and mouse fallbacks. Some embedded WebViews do not deliver the
+  // complete PointerEvent sequence for mouse-driven resize handles; mouse events preserve drag.
   window.addEventListener('pointermove', onPointerMove, true);
   window.addEventListener('pointerup', onUp, true);
   window.addEventListener('pointercancel', onCancel, true);
+  window.addEventListener('mousemove', onMouseMove, true);
+  window.addEventListener('mouseup', onMouseUp, true);
 }
 
 let palQuery = '';
