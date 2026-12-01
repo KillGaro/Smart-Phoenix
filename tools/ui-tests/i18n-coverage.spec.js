@@ -100,7 +100,7 @@ test('the settings page shows no English left in Russian, with every section ope
 
   // Product names and platform names that are not translated on purpose, and demo/sample data the config carries.
   const leftoversKept = englishLeftovers(texts, [
-    'Control Deck', 'Smart-Phoenix', 'Spotify', 'Claude', 'Codex', 'GitHub', 'OBS Studio', 'Home Assistant',
+    'Control Deck', 'Smart-Phoenix', 'Spotify', 'Claude', 'Claude Code', 'Codex', 'GitHub', 'GitHub Actions', 'OBS Studio', 'Home Assistant',
     'Discord', 'Antigravity', 'Tailscale', 'Windows', 'macOS', 'Linux', 'Android', 'WebView',
     'Windows Terminal', 'File Explorer (args: folder)', 'Task Manager', 'AppID', 'PowerShell',
     'JSON', 'HTTPS', 'USB', 'Wi-Fi', 'MIDI', 'OSC', 'SPA', 'CodexBar', 'radio-browser.info',
@@ -110,7 +110,7 @@ test('the settings page shows no English left in Russian, with every section ope
     // Open-Meteo forecast model names (and the agencies that run them) are proper names in every language
     'GFS (NOAA)', 'ECMWF IFS', 'ICON (DWD)', 'UKMO (Met Office)', 'GEM (ECCC)', 'CMA GRAPES',
     // an OBS/Home Assistant UI label the user looks for inside those programs, not our own interface text
-    'Long-lived access tokens', 'Spotify Client ID', 'Client ID', 'Client secret',
+    'Long-lived access tokens', 'Spotify Client ID', 'Client ID', 'Client ID Spotify', 'Client secret', 'Settings › Hooks', 'smart-phoenix-…',
     'Enable WebSocket server', 'Show Connect Info', 'Secret address in iCal format',
     // names the machine reports, so they are data and not interface text
     'UMIDIGI BISON', 'samsung SM-X200',

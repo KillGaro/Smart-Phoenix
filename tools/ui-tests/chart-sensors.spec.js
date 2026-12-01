@@ -22,15 +22,13 @@ test('every chart area is painted before the first metric line', async ({ page }
 });
 
 test('Pages shows Windows sensor setup and the state reported by the agent', async ({ page }) => {
+  let info = { os: 'windows', sensors: { lhm: 'unavailable' }, devices: [], version: 'test' };
+  await page.route('**/api/info', route => route.fulfill({ json: info }));
   await page.goto('/settings/');
-  const report = (os, lhm) => page.evaluate(async ({ os, lhm }) => {
-    const read = window.fetch;
-    window.fetch = (input, ...rest) => input === '/api/info'
-      ? Promise.resolve(Response.json({ os, sensors: { lhm }, devices: [], version: 'test' }))
-      : read(input, ...rest);
-    try { await loadInfo(); }
-    finally { window.fetch = read; }
-  }, { os, lhm });
+  const report = async (os, lhm) => {
+    info = { os, sensors: { lhm }, devices: [], version: 'test' };
+    await page.evaluate(() => loadInfo());
+  };
   await report('windows', 'unavailable');
   const help = page.locator('#lhmHelp');
   await expect(help).toBeVisible();
