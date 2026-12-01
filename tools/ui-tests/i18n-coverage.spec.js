@@ -33,7 +33,7 @@ const DEMO_NAMES = [
   'C:\\Users\\you\\Pictures\\Frame', 'C:\\ffmpeg\\bin\\ffmpeg.exe',
 ];
 
-// Any run of two English words with no Vietnamese diacritics. Ids, codes, units, urls and single words (product names
+// Any run of two English words with no Russian Cyrillic characters. Ids, codes, units, urls and single words (product names
 // like "Control Deck", "Spotify", "Claude") are allowed to stay English.
 function englishLeftovers(texts, allowed) {
   const allow = new Set(allowed);
@@ -43,7 +43,7 @@ function englishLeftovers(texts, allowed) {
     if (allow.has(t)) return false;
     // a list bullet prefixes data the machine reported (adapter and device names), not interface text
     if (allow.has(t.replace(/^[·•]\s*/, ''))) return false;
-    if (/[\u00c0-\u1ef9]/i.test(t)) return false;               // Vietnamese diacritics
+    if (/[\u0400-\u04ff]/i.test(t)) return false;               // Russian Cyrillic characters
     if (!/[A-Za-z]{3,}/.test(t)) return false;
     // Exempt only real identifier, code and numeric/unit forms. The earlier pattern allowed letters and spaces, so an
     // ordinary label like "Save all settings" counted as an identifier and slipped through.
@@ -53,23 +53,19 @@ function englishLeftovers(texts, allowed) {
   return [...new Set(texts.map(norm))].filter(isEnglish);
 }
 
-// isEnglish below flags a run of two words with no diacritic anywhere in the string. Vietnamese marks tone on
-// nearly every syllable, so that is a reliable signal there; Portuguese is not (plenty of whole phrases, like
-// "Nenhum telefone conectado", carry no accent at all), so this check stays Vietnamese-only. The language-agnostic
-// completeness checks for Portuguese (Brazil) and every other language live in tools/ui-tests/i18n.spec.js instead,
-// comparing each dictionary directly against the English one rather than guessing from the rendered text.
-test('the settings page shows no English left in Vietnamese, with every section open', async ({ page }) => {
+// Russian interface labels use Cyrillic characters; remaining multiword Latin text is an untranslated label.
+test('the settings page shows no English left in Russian, with every section open', async ({ page }) => {
   await page.goto('/settings/');
   // A page-level fetch mock would hide the real /api/settings answer, so switch the language through the UI contract:
   // the settings editor reads display.language from the file it loads, and the demo server serves a config we can set.
   await page.evaluate(async () => {
     const r = await fetch('/api/settings');
     const cfg = await r.json();
-    cfg.display = { ...(cfg.display || {}), language: 'vi' };
+    cfg.display = { ...(cfg.display || {}), language: 'ru' };
     await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
   });
   await page.goto('/settings/');
-  await expect(page.locator('#langSel')).toHaveValue('vi', { timeout: 15000 });
+  await expect(page.locator('#langSel')).toHaveValue('ru', { timeout: 15000 });
 
   // <details> hides its contents from a text scan until it is open, which is how the Control Deck hints and the audio
   // profile labels escaped earlier sweeps: open every one, then read the visible text of every leaf element.
@@ -130,7 +126,7 @@ test('the settings page shows no English left in Vietnamese, with every section 
   expect(leftoversKept, `untranslated text still on the settings page:\n${leftoversKept.join('\n')}`).toEqual([]);
 });
 
-test('widget and template catalog entries are available in every interface language', async ({ page }) => {
+test('widget and template catalog entries are available in every supported interface language', async ({ page }) => {
   await page.goto('/panel/');
   const out = await page.evaluate(async () => {
     const I18n = window.SmartPhoenixI18n;
@@ -188,7 +184,7 @@ test('settings.html keeps no English literal in a position that reaches the scre
   for (const re of PATTERNS) {
     for (const m of script.matchAll(re)) {
       const s = m[1];
-      if (/[\u00c0-\u1ef9]/i.test(s)) continue;                // already Vietnamese
+      if (/[\u0400-\u04ff]/i.test(s)) continue;                // already Russian
       if (!/[A-Za-z]{3,}/.test(s)) continue;
       if (/(=>|\$\{|document\.|querySelector|addEventListener)/.test(s)) continue;
       if (/^[\w.\-+#/:%=]+$/.test(s)) continue;                 // ids and codes
