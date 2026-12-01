@@ -2535,9 +2535,17 @@ function startDrag(e, w, i, mode) {
       moved = true;
     }
   };
-  const onUp = () => {
+  // Capture on the persistent canvas, not the widget: the first upright drag re-renders its children.
+  const pointerId = e.pointerId;
+  try { canvas.setPointerCapture(pointerId); } catch (_) {}
+  const cleanup = () => {
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+  };
+  const onUp = (ev) => {
+    if (ev.pointerId !== pointerId) return;
+    cleanup();
     if (moved) { changed(); if (converted) renderCanvas(); renderInspector(); }
     else {
       // A pointer click selects the widget even when the browser suppresses the synthetic click
@@ -2548,8 +2556,14 @@ function startDrag(e, w, i, mode) {
       if (started && plan) renderCanvas();
     }
   };
-  window.addEventListener('pointermove', onMove);
+  const onCancel = (ev) => {
+    if (ev.pointerId !== pointerId) return;
+    cleanup();
+    if (started && plan) renderCanvas();
+  };
+  window.addEventListener('pointermove', (ev) => { if (ev.pointerId === pointerId) onMove(ev); });
   window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
 }
 
 let palQuery = '';

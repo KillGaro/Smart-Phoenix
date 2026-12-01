@@ -25,13 +25,18 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
   let info = { os: 'windows', sensors: { lhm: 'unavailable' }, devices: [], version: 'test' };
   await page.addInitScript((initial) => {
     const nativeFetch = window.fetch.bind(window);
+    let inner = nativeFetch, depth = 0;
     window.__sensorInfo = initial;
-    window.fetch = (input, init) => {
-      const path = new URL(typeof input === 'string' ? input : input.url, location.href).pathname;
-      if (path === '/api/info') return Promise.resolve(Response.json(window.__sensorInfo));
-      if (path === '/api/lan') return Promise.resolve(Response.json({ hosts: [] }));
-      return nativeFetch(input, init);
-    };
+    Object.defineProperty(window, 'fetch', { configurable: true, get() {
+      return (input, init) => {
+        const raw = input instanceof Request ? input.url : String(input);
+        const path = new URL(raw, location.href).pathname;
+        if (!depth && path === '/api/info') return Promise.resolve(Response.json(window.__sensorInfo));
+        if (!depth && path === '/api/lan') return Promise.resolve(Response.json({ hosts: [] }));
+        depth++;
+        try { return inner(input, init); } finally { depth--; }
+      };
+    }, set(fetcher) { inner = fetcher; } });
   }, info);
   await page.goto('/settings/');
   await page.evaluate(() => loadInfo());
