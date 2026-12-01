@@ -48,7 +48,7 @@ def check_languages():
     agent = root / 'agent/SmartPhoenix.Agent'
     source = (www / 'i18n.js').read_text(encoding='utf-8')
     codes = set(re.findall(r"\{ code: '([\w-]+)'", source))
-    assert 'en' in codes
+    assert codes == {'en', 'ru'}, codes
     config = (agent / 'Config.cs').read_text(encoding='utf-8')
     saved_codes = re.search(r'Languages = \[([^\]]+)\]', config)[1]
     assert set(re.findall(r'"([\w-]+)"', saved_codes)) == codes | {'auto'}
@@ -100,6 +100,7 @@ def check_languages():
         parsed[name] = json.loads(text[start:text.rindex('}') + 1])
         english.update(parsed[name].get('en', {}).get('strings', {}))  # some English strings live in a pack
     for name, languages in parsed.items():
+        assert set(languages) <= codes, (name, set(languages) - codes)
         for code, pack in languages.items():
             for section_name, section in pack.items():
                 for key, value in (section.items() if isinstance(section, dict) else []):

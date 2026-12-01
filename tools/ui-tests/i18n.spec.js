@@ -166,3 +166,28 @@ test('every MQTT widget string is translated and not copied English', async ({ p
   });
   expect(problems, 'MQTT widget strings not properly translated:\n' + problems.join('\n')).toEqual([]);
 });
+
+
+test('only English and Russian locale assets are loaded by both pages', () => {
+  const fs = require('fs'), path = require('path');
+  const root = path.join(__dirname, '..', '..');
+  const www = path.join(root, 'android', 'app', 'src', 'main', 'assets', 'www');
+  const expected = ['locale-existing.js', 'locale-zz-night.js', 'locale-zz-prayer.js'].sort();
+  for (const file of [
+    path.join(www, 'index.html'),
+    path.join(root, 'agent', 'SmartPhoenix.Agent', 'settings.html'),
+  ]) {
+    const html = fs.readFileSync(file, 'utf8');
+    const loaded = [...html.matchAll(/<script src="(?:\.\.\/panel\/)?(locale-[\w-]+\.js)"><\/script>/g)]
+      .map(match => match[1]).sort();
+    expect(loaded, file).toEqual(expected);
+  }
+  const present = fs.readdirSync(www).filter(file => /^locale-.*\.js$/.test(file)).sort();
+  expect(present).toEqual(expected);
+  for (const file of present) {
+    const source = fs.readFileSync(path.join(www, file), 'utf8');
+    const start = source.indexOf('{', source.indexOf('{', source.indexOf('Object.assign')) + 1);
+    const data = JSON.parse(source.slice(start, source.lastIndexOf('}') + 1));
+    expect(Object.keys(data).every(code => code === 'en' || code === 'ru'), file).toBe(true);
+  }
+});
