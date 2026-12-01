@@ -2538,12 +2538,8 @@ function startDrag(e, w, i, mode) {
   };
   // Capture on the persistent canvas, not the widget: the first upright drag re-renders its children.
   const pointerId = e.pointerId;
-  try { canvas.setPointerCapture(pointerId); } catch (_) {}
   const onPointerMove = (ev) => { if (ev.pointerId === pointerId) onMove(ev); };
   const cleanup = () => {
-    canvas.removeEventListener('pointermove', onPointerMove, true);
-    canvas.removeEventListener('pointerup', onUp, true);
-    canvas.removeEventListener('pointercancel', onCancel, true);
     window.removeEventListener('pointermove', onPointerMove, true);
     window.removeEventListener('pointerup', onUp, true);
     window.removeEventListener('pointercancel', onCancel, true);
@@ -2566,11 +2562,8 @@ function startDrag(e, w, i, mode) {
     cleanup();
     if (started && plan) renderCanvas();
   };
-  // Pointer capture retargets events to the canvas. Handle them there as well as on window
-  // so drag/resize completion survives the browser's pointer-capture retargeting.
-  canvas.addEventListener('pointermove', onPointerMove, true);
-  canvas.addEventListener('pointerup', onUp, true);
-  canvas.addEventListener('pointercancel', onCancel, true);
+  // Observe pointer events at window level without capturing them: pointer capture retargets
+  // the eventual click away from the widget and can suppress its normal selection handler.
   window.addEventListener('pointermove', onPointerMove, true);
   window.addEventListener('pointerup', onUp, true);
   window.addEventListener('pointercancel', onCancel, true);
@@ -5015,7 +5008,8 @@ function renderAppearanceSettings() {
 }
 
 function renderLhmSetup() {
-  const port = cfg?.libreHardwareMonitorPort;
+  // Match the agent's default even before an older config has been normalized in the editor.
+  const port = cfg?.libreHardwareMonitorPort ?? 8085;
   if (Number.isInteger(port) && port >= 1 && port <= 65535) $('lhmSetup').textContent = t('s.lhm.setup', { port });
 }
 // tc() with {name} placeholders filled in after the lookup; a declaration so code above may call it too
