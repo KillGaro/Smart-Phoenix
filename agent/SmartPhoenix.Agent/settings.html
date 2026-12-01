@@ -2540,9 +2540,9 @@ function startDrag(e, w, i, mode) {
   try { canvas.setPointerCapture(pointerId); } catch (_) {}
   const onPointerMove = (ev) => { if (ev.pointerId === pointerId) onMove(ev); };
   const cleanup = () => {
-    window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('pointerup', onUp);
-    window.removeEventListener('pointercancel', onCancel);
+    window.removeEventListener('pointermove', onPointerMove, true);
+    window.removeEventListener('pointerup', onUp, true);
+    window.removeEventListener('pointercancel', onCancel, true);
   };
   const onUp = (ev) => {
     if (ev.pointerId !== pointerId) return;
@@ -2562,9 +2562,9 @@ function startDrag(e, w, i, mode) {
     cleanup();
     if (started && plan) renderCanvas();
   };
-  window.addEventListener('pointermove', onPointerMove);
-  window.addEventListener('pointerup', onUp);
-  window.addEventListener('pointercancel', onCancel);
+  window.addEventListener('pointermove', onPointerMove, true);
+  window.addEventListener('pointerup', onUp, true);
+  window.addEventListener('pointercancel', onCancel, true);
 }
 
 let palQuery = '';
@@ -3111,11 +3111,19 @@ function steamGamesEditor(w, o, set) {
 // A widget saved before this editor keeps its comma-separated "entities" text; the rows start from it and take over on the first edit.
 const HA_EMOJIS = ['💡', '🔌', '🌀', '🪟', '🚪', '🔒', '🔓', '🎵', '📺', '🎬', '📜', '🤖', '🌡️', '💧', '⚡', '🔋', '🏃', '🧍', '🧹', '📷', '🔘', '☀️', '🌙', '⛅', '🔥', '❄️', '🚿', '🛋️', '🛏️', '🍳', '☕', '🌱', '🪴', '🌫️', '🔊', '📶', '🏠', '🚗', '🧺', '🖨️'];
 let haPicker = null; // the entity list for the autocomplete, fetched once per page load
+let haPickerRequest = null;
 function haLoadPicker(list) {
   const fill = (d) => list.replaceChildren(...(d.entities || []).map((e) => h('option', { value: e.id }, e.name)));
   if (haPicker) { fill(haPicker); return; }
-  // only a successful answer is kept, so reopening the editor retries after Home Assistant comes back
-  fetch('/api/ha/entities').then((r) => r.json()).then((d) => { if (d.error) return; haPicker = d; fill(d); }).catch(() => {});
+  // Share an in-flight request between inspector redraws. Cache only a successful answer;
+  // after an error, the next redraw/open can retry when Home Assistant is back.
+  if (haPickerRequest) { haPickerRequest.then((d) => { if (d) fill(d); }); return; }
+  haPickerRequest = fetch('/api/ha/entities').then((r) => r.json()).then((d) => {
+    if (d.error) return null;
+    haPicker = d;
+    return d;
+  }).catch(() => null).finally(() => { haPickerRequest = null; });
+  haPickerRequest.then((d) => { if (d) fill(d); });
 }
 function haItemsEditor(w, o, set) {
   const HA_MAX = 200, MAX_ID = 120, MAX_NAME = 80, MAX_ICON = 16; // the agent and the phone read at most 200 usable rows
@@ -5169,9 +5177,14 @@ function renderLanStatus() {
     : lanInfo.active ? t('s.wifi.listening', { port: lanInfo.port }) : t('s.wifi.restartToListen');
 }
 
+let infoLoadSequence = 0;
 async function loadInfo() {
+  const sequence = ++infoLoadSequence;
   try {
     const i = await (await fetch('/api/info')).json();
+    // Initial page loading and an explicit refresh can overlap. Never let an older response
+    // overwrite the state reported by a newer request.
+    if (sequence !== infoLoadSequence) return;
     $('ver').textContent = 'v' + i.version;
     const pill = $('phone');
     pill.className = 'pill' + (i.connected ? ' on' : '');
