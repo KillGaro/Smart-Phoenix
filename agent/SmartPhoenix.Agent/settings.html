@@ -3289,6 +3289,12 @@ async function pairOverWifi() {
       const s = await (await fetch('/api/pair/status')).json();
       if (mine !== pairAttempt) return; // this dialog was closed (and maybe a new one opened) while waiting
       if (s.claims > r.claims) { onModalClose = () => { pairAttempt++; clearInterval(timer); }; closeModal(); toast(t('s.js.pairedWifi')); return; }
+      const info = await (await fetch('/api/info')).json();
+      if (info.connected) {
+        onModalClose = () => { pairAttempt++; clearInterval(timer); cancel(); };
+        closeModal();
+        return;
+      }
     } catch (_) { }
     if (mine !== pairAttempt) return;
     const ms = r.expiresAt - Date.now();
@@ -5494,7 +5500,15 @@ window.addEventListener('hashchange', route);
 route();
 applyLanguageUi(window.SmartPhoenixI18n?.getPref() || 'auto');
 fitLeads();
-load();
+const startupPairRequested = new URLSearchParams(location.search).get('pair') === '1';
+load().then(async () => {
+  if (!startupPairRequested) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  try {
+    const info = await (await fetch('/api/info')).json();
+    if (!info.connected) pairOverWifi();
+  } catch (_) { }
+});
 setInterval(loadInfo, 5000);
 
 // The Smart-Phoenix brand mark is also a quick panel refresh control.

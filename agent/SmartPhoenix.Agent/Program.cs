@@ -42,6 +42,15 @@ var configDir = Path.GetDirectoryName(configPath) ?? AppPaths.ConfigDir;
 AppPaths.RestrictConfig(configPath);
 var configStore = new ConfigStore(configPath);
 configStore.PersistGenerated(); // keep the Wi-Fi token stable across restarts
+// Windows starts with Wi-Fi / Tailscale access enabled so a phone can pair without first changing Settings.
+if (OperatingSystem.IsWindows() && !configStore.Get().Lan.Enabled)
+{
+    var startupConfig = configStore.Get();
+    startupConfig.Lan.Enabled = true;
+    var enableError = configStore.Save(JsonSerializer.Serialize(startupConfig, ConfigStore.WriteOpts), configStore.Version);
+    if (enableError is not null)
+        throw new InvalidOperationException("Could not enable Wi-Fi / Tailscale access: " + enableError);
+}
 var lanCfg = configStore.Get().Lan;
 // a port Windows reserves or another program holds would stop the whole agent when it starts listening: Wi-Fi stays off
 // instead, and Settings says why (/api/lan "portProblem")
