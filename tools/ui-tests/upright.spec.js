@@ -91,9 +91,11 @@ test('the editor shows the automatic upright layout, and the first move makes it
   await expect(page.locator('#uprightReset')).toBeHidden();
   expect(await saved(page)).toEqual({ upright: null, places: [null, null] });
 
+  const keysWidget = page.locator('#canvas .wb').nth(1);
+  await keysWidget.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
   const box = await page.locator('#canvas').boundingBox();
   const row = box.height / 12;
-  const keys = await page.locator('#canvas .wb').nth(1).boundingBox();
+  const keys = await keysWidget.boundingBox();
   await page.mouse.move(keys.x + keys.width / 2, keys.y + keys.height / 2);
   await page.mouse.down();
   await page.mouse.move(keys.x + keys.width / 2, keys.y + keys.height / 2 + row * 2, { steps: 6 });
@@ -164,7 +166,9 @@ const dirty = (page) => page.locator('#save').isEnabled();
 
 test('a click on a widget in the automatic upright view selects it and changes nothing', async ({ page }) => {
   await openUpright(page, [AUTO]);
-  const keys = await page.locator('#canvas .wb').nth(1).boundingBox();
+  const keysWidget = page.locator('#canvas .wb').nth(1);
+  await keysWidget.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
+  const keys = await keysWidget.boundingBox();
   await page.mouse.click(keys.x + keys.width / 2, keys.y + keys.height / 2);
   await expect(page.locator('#canvas .wb.sel')).toHaveCount(1);
   await expect(page.locator('#canvas')).toHaveClass(/\bauto\b/);

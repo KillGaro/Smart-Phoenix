@@ -36,7 +36,7 @@ test('Connect keeps the section open and shows the sign-in link under its button
 
 test('a refused copy selects the address instead of saying Copied', async ({ page }) => {
   await openSpotify(page);
-  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('denied')); });
+  await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('denied')) } }); });
   await page.locator('#spotifyRedirect').click();
   await expect.poll(() => page.evaluate(() => String(getSelection()))).toMatch(/\/api\/controls\/spotify\/callback$/);
   await expect(page.locator('#toast')).not.toContainText('Copied');

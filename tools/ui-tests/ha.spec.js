@@ -156,8 +156,9 @@ const spyOnFetch = (page, failEntitiesOnce = false) => page.addInitScript((fail)
   Object.defineProperty(window, 'fetch', { configurable: true, set(f) { inner = f; }, get() {
     return (...a) => {
       if (depth) return native(...a); // the demo's own fetch calls the one it replaced, which is this wrapper
-      const url = String(a[0]); window.__calls.push(url);
-      if (!failed && url.includes('/api/ha/entities')) { failed = true; return Promise.resolve(new Response(JSON.stringify({ configured: false, error: 'Home Assistant is not reachable', entities: [] }), { headers: { 'content-type': 'application/json' } })); }
+      const raw = a[0] instanceof Request ? a[0].url : String(a[0]);
+      const url = new URL(raw, location.href).pathname; window.__calls.push(url);
+      if (!failed && url === '/api/ha/entities') { failed = true; return Promise.resolve(new Response(JSON.stringify({ configured: false, error: 'Home Assistant is not reachable', entities: [] }), { headers: { 'content-type': 'application/json' } })); }
       if (window.__holdToggle && url.includes('/api/ha/toggle/')) {
         depth++;
         let res;
@@ -175,6 +176,7 @@ test('a failed entity discovery is retried when the editor opens again', async (
   await page.setViewportSize({ width: 1280, height: 860 });
   await open(page, '/settings/#pages', { control: true, items: [{ id: 'light.desk' }] });
   await page.locator('#canvas .wb').first().click();
+  await expect.poll(() => page.evaluate(() => window.__calls.filter((u) => u === '/api/ha/entities').length)).toBe(1);
   await expect(page.locator('datalist option')).toHaveCount(0); // the first answer was an error
   await page.getByLabel(/default for entities/).uncheck(); // the inspector draws the editor again
   await expect(page.locator('datalist option')).not.toHaveCount(0); // asked again, and this time it answered

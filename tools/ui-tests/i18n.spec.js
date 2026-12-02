@@ -18,6 +18,18 @@ test('only English and Russian are offered, and unsupported system locales fall 
   expect(result.russian).toEqual({ lang: 'ru', locale: 'ru-RU', htmlLang: 'ru', direction: 'ltr' });
 });
 
+test('all shared dictionaries contain only the supported languages', async ({ page }) => {
+  await page.goto('/panel/');
+  const keys = await page.evaluate(() => {
+    const i = window.SmartPhoenixI18n;
+    return Object.fromEntries(['STRINGS', 'CATALOG', 'PANEL'].map(name => [name, Object.keys(i[name]).sort()]));
+  });
+  expect(keys.STRINGS).toEqual(['en', 'ru']);
+  for (const [name, languages] of Object.entries(keys)) {
+    expect(languages.every(code => code === 'en' || code === 'ru'), name).toBe(true);
+  }
+});
+
 test('the Russian dictionary covers English keys and preserves placeholders', async ({ page }) => {
   await page.goto('/panel/');
   const result = await page.evaluate(() => {

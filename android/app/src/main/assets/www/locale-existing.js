@@ -31,7 +31,13 @@ window.SmartPhoenixLocaleData = Object.assign(window.SmartPhoenixLocaleData || {
       "s.cd.plexChoose": "Choose a Plex playlist…",
       "s.cd.plexNone": "No Plex playlists found. Save the server address and token first.",
       "s.cd.plexChecking": "Checking…",
-      "s.cd.plexLoading": "Loading…"
+      "s.cd.plexLoading": "Loading…",
+      "s.ui.refreshPanel": "Refresh panel",
+      "s.ui.toggleNavigation": "Toggle navigation",
+      "s.ui.hideMenu": "Hide menu",
+      "s.ui.showMenu": "Show menu",
+      "s.pair.apkNotPublished": "Smart-Phoenix APK not published",
+      "s.pair.buildApkLocally": "Build the APK locally using BUILD-APK.bat and install it on the phone first."
     }
   },
   "ru": {
@@ -587,7 +593,13 @@ window.SmartPhoenixLocaleData = Object.assign(window.SmartPhoenixLocaleData || {
       "s.cd.plexChoose": "Выберите плейлист Plex…",
       "s.cd.plexNone": "Плейлисты Plex не найдены. Сначала сохраните адрес сервера и токен.",
       "s.cd.plexChecking": "Проверка…",
-      "s.cd.plexLoading": "Загрузка…"
+      "s.cd.plexLoading": "Загрузка…",
+      "s.ui.refreshPanel": "Обновить панель",
+      "s.ui.toggleNavigation": "Переключить навигацию",
+      "s.ui.hideMenu": "Скрыть меню",
+      "s.ui.showMenu": "Показать меню",
+      "s.pair.apkNotPublished": "APK Smart-Phoenix ещё не опубликован",
+      "s.pair.buildApkLocally": "Сначала соберите APK локально с помощью BUILD-APK.bat и установите его на телефон."
     },
     "catalog": {
       "1": "1",
