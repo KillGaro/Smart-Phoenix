@@ -81,7 +81,7 @@ public sealed class PairingCodes
     /// so opening the link in a browser instead of the app does not leak the code to the web page's host.
     /// </summary>
     public static string Link(string pc, string fingerprint, int port, IEnumerable<string> hosts, string code) =>
-        "https://ersinkoc.github.io/smart-phoenix/pair/#v=1"
+        "https://killgaro.github.io/Smart-Phoenix/pair/#v=1"
         + "&pc=" + Uri.EscapeDataString(pc)
         + "&fp=" + fingerprint
         + "&port=" + port
