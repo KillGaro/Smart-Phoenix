@@ -2414,20 +2414,16 @@ function renderCanvas(plan = null) {
       h('div', { class: 'wb-in' }, h('span', { class: 'wb-ico' }, rich(d.icon)), h('b', {}, d.name), h('small', {}, widgetSummary(w))),
       h('span', { class: 'rz', title: 'Resize' }));
     el.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${hh} / span ${ww}`;
+    // Use one Pointer Events path for mouse, pen and touch. Mixing pointerdown with a
+    // separate mousedown fallback starts two drag sessions for a single physical gesture
+    // in browsers that emit both event families.
     el.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' || e.target.closest('.rz')) return;
-      startDrag(e, w, i, 'move');
-    });
-    el.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.rz')) return;
+      if (e.button !== 0 || e.target.closest('.rz')) return;
       startDrag(e, w, i, 'move');
     });
     el.querySelector('.rz').addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse') return;
-      e.stopPropagation();
-      startDrag(e, w, i, 'resize');
-    });
-    el.querySelector('.rz').addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
       e.stopPropagation();
       startDrag(e, w, i, 'resize');
     });
@@ -2546,7 +2542,8 @@ function startDrag(e, w, i, mode) {
     }
   };
   // Capture on the persistent canvas, not the widget: the first upright drag re-renders its children.
-  const isMouse = e.type === 'mousedown' || e.pointerType === 'mouse';
+  // All supported browsers dispatch Pointer Events for mouse input too. Keep the
+  // gesture on that single event stream so pointerup cannot race a mousedown fallback.
   const pointerId = e.pointerId;
   const onPointerMove = (ev) => { if (ev.pointerId === pointerId) onMove(ev); };
   const finish = () => {
@@ -2577,14 +2574,9 @@ function startDrag(e, w, i, mode) {
   };
   // Listen to pointer events and mouse fallbacks. Some embedded WebViews do not deliver the
   // complete PointerEvent sequence for mouse-driven resize handles; mouse events preserve drag.
-  if (isMouse) {
-    document.addEventListener('mousemove', onMouseMove, true);
-    document.addEventListener('mouseup', onMouseUp, true);
-  } else {
-    document.addEventListener('pointermove', onPointerMove, true);
-    document.addEventListener('pointerup', onUp, true);
-    document.addEventListener('pointercancel', onCancel, true);
-  }
+  document.addEventListener('pointermove', onPointerMove, true);
+  document.addEventListener('pointerup', onUp, true);
+  document.addEventListener('pointercancel', onCancel, true);
 }
 
 let palQuery = '';
