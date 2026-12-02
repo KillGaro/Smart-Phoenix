@@ -39,6 +39,7 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
     }, set(fetcher) { inner = fetcher; } });
   }, info);
   await page.goto('/settings/');
+  await expect(page.locator('#lhmSetup')).toContainText('8085', { timeout: 15000 });
   await page.evaluate(() => loadInfo());
   const help = page.locator('#lhmHelp');
   await expect(help.getByRole('status')).toHaveText('Sensor source unavailable');
@@ -49,7 +50,7 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
   };
   await report('windows', 'unavailable');
   await expect(help).toBeVisible();
-  await expect(help).toContainText('Options › Remote Web Server › Run on port 8085');
+  await expect(help.locator('#lhmSetup')).toContainText('Options › Remote Web Server › Run on port 8085');
   await expect(help.getByRole('link', { name: 'LibreHardwareMonitor' })).toHaveAttribute('href',
     'https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases');
   const status = help.getByRole('status');
