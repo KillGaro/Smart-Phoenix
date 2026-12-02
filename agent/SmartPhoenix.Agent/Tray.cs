@@ -30,6 +30,12 @@ public sealed class Tray : IHostedService
 
     public Task StartAsync(CancellationToken ct)
     {
+        _life.ApplicationStarted.Register(() =>
+        {
+            // Open the pairing dialog on startup only when neither USB nor Wi-Fi already has a live phone.
+            if (!_adb.Connected && !ApprovalStore.PhoneConnected)
+                OpenUrl(SettingsUrl + (SettingsUrl.Contains('?') ? "&" : "?") + "pair=1");
+        });
         _thread = new Thread(Run) { IsBackground = true, Name = "tray" };
         _thread.SetApartmentState(ApartmentState.STA);
         _thread.Start();
