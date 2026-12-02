@@ -42,6 +42,8 @@ var configDir = Path.GetDirectoryName(configPath) ?? AppPaths.ConfigDir;
 AppPaths.RestrictConfig(configPath);
 var configStore = new ConfigStore(configPath);
 configStore.PersistGenerated(); // keep the Wi-Fi token stable across restarts
+if (EnableLanAtWindowsStartup(configStore, OperatingSystem.IsWindows()) is { } lanEnableError)
+    Console.Error.WriteLine($"Could not enable Wi-Fi/Tailscale at startup: {lanEnableError}");
 var lanCfg = configStore.Get().Lan;
 // a port Windows reserves or another program holds would stop the whole agent when it starts listening: Wi-Fi stays off
 // instead, and Settings says why (/api/lan "portProblem")
@@ -1434,6 +1436,16 @@ internal sealed record PairClaim(string? Code);
 
 public partial class Program
 {
+    /// <summary>Windows desktop startup always brings up the optional phone LAN listener.</summary>
+    internal static string? EnableLanAtWindowsStartup(ConfigStore config, bool isWindows)
+    {
+        if (!isWindows) return null;
+        var current = config.Get();
+        if (current.Lan.Enabled) return null;
+        current.Lan.Enabled = true;
+        return config.Save(JsonSerializer.Serialize(current, ConfigStore.WriteOpts));
+    }
+
     internal static bool LanPortCollidesWithLocal(string json, int localPort)
     {
         try
