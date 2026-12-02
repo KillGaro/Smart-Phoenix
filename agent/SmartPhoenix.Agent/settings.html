@@ -3252,6 +3252,7 @@ function closeModal() {
 
 // ---------------------------------------------------------------- pairing over Wi-Fi (no USB)
 let pairAttempt = 0; // the dialog's current attempt: late answers from an older one are ignored
+let autoPairOnStartup = new URLSearchParams(location.search).get('pair') === '1';
 async function pairOverWifi() {
   const mine = ++pairAttempt;
   let r;
@@ -5115,6 +5116,10 @@ async function loadInfo() {
     const pill = $('phone');
     pill.className = 'pill' + (i.connected ? ' on' : '');
     pill.querySelector('span').textContent = i.connected ? t('s.conn.connected') + (i.via ? ' · ' + i.via : '') : t('s.conn.notConnected');
+    if (autoPairOnStartup) {
+      autoPairOnStartup = false;
+      if (!i.connected) void pairOverWifi();
+    }
     const osBefore = osName;
     osName = i.os || 'windows';
     if (osName !== osBefore && $('controlSettings')?.childElementCount) renderControlSettings(); // the listening switch is per system
