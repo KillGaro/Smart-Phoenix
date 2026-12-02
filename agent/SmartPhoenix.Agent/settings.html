@@ -2414,22 +2414,14 @@ function renderCanvas(plan = null) {
       h('div', { class: 'wb-in' }, h('span', { class: 'wb-ico' }, rich(d.icon)), h('b', {}, d.name), h('small', {}, widgetSummary(w))),
       h('span', { class: 'rz', title: 'Resize' }));
     el.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${hh} / span ${ww}`;
-    // Mouse uses the mouse event stream: pointerdown.preventDefault() on resize handles
-    // suppresses compatibility mouse events in Chromium/WebView. Touch and pen use pointers.
+    // Start every gesture from Pointer Events so mouse, pen and touch share one
+    // reliable start event. Mouse movement/up use the compatibility mouse stream below.
     el.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' || e.target.closest('.rz')) return;
-      startDrag(e, w, i, 'move');
-    });
-    el.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.rz')) return;
+      if (e.button !== 0 || e.target.closest('.rz')) return;
       startDrag(e, w, i, 'move');
     });
     el.querySelector('.rz').addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse') return;
-      e.stopPropagation();
-      startDrag(e, w, i, 'resize');
-    });
-    el.querySelector('.rz').addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
       e.stopPropagation();
       startDrag(e, w, i, 'resize');
     });
