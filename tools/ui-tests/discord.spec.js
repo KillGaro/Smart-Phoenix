@@ -238,8 +238,15 @@ test('a favourite is saved after a settings read that overtook the save before i
     [...document.querySelectorAll('.dc-block')].find((b) => b.textContent.includes('Work')).querySelector('.dc-headrow > .dc-star').click();
     const until = Date.now() + 8000;
     while (Date.now() < until && (!window.__statuses.length || room()?.disabled)) await new Promise((r) => setTimeout(r, 5));
-    if (!room()) document.querySelector('.dc-favbtn').click(); // the settings read again redrew the widget, out of its edit mode
-    room().click();
+    if (!room()) document.querySelector('.dc-favbtn')?.click(); // the settings read again redrew the widget, out of its edit mode
+    const readyBy = Date.now() + 3000;
+    let channelStar = room();
+    while (!channelStar && Date.now() < readyBy) {
+      await new Promise((r) => setTimeout(r, 10));
+      channelStar = room();
+    }
+    if (!channelStar) throw new Error('Lounge favourite button did not return after the Discord widget redraw');
+    channelStar.click();
   });
   await expect.poll(() => page.evaluate(() => window.__statuses)).toEqual([200, 200]);
 });

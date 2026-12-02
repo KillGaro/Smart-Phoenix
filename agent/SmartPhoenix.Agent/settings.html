@@ -930,8 +930,8 @@ body.nav-collapsed #nav { opacity:0;visibility:hidden;transform:translateX(-22px
 <body>
 <div class="sp-cosmos" aria-hidden="true"></div>
 <header id="hdr">
-  <img src="/favicon.ico" alt="Refresh Smart-Phoenix panel" width="28" height="28" class="sp-brand-mark" role="button" tabindex="0" title="Refresh panel">
-  <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="true" title="Hide menu">☰</button>
+  <img src="/favicon.ico" alt="Refresh Smart-Phoenix panel" data-i18n-alt="s.chrome.refreshPanel" width="28" height="28" class="sp-brand-mark" role="button" tabindex="0" title="Refresh panel" data-i18n-title="s.chrome.refreshPanel">
+  <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" data-i18n-aria="s.chrome.toggleNavigation" aria-expanded="true" title="Hide menu" data-i18n-title="s.chrome.hideMenu">☰</button>
   <h1>Smart-Phoenix</h1><span class="ver" id="ver"></span>
   <span class="pill" id="phone"><i></i><span data-i18n="s.phoneStatus">Phone…</span></span>
   <button class="btn sm upd-top" id="updTop" hidden></button>
@@ -3276,8 +3276,8 @@ async function pairOverWifi() {
         h('b', {}, t('s.wifi.step1')),
         h('img', { src: svg(r.appQr), alt: t('s.pair.downloadQr') }),
         h('small', { class: 'hint' }, t('s.wifi.step1Hint'))) : h('div', { class: 'pair-qr' },
-        h('b', {}, 'Smart-Phoenix APK not published'),
-        h('small', { class: 'hint' }, 'Build the APK locally using BUILD-APK.bat and install it on the phone first.')),
+        h('b', {}, t('s.pair.apkUnavailable')),
+        h('small', { class: 'hint' }, t('s.pair.apkUnavailableHint'))),
       pairBox),
     h('p', { class: 'hint', style: 'margin:0' }, r.hosts.length
       ? t('s.pair.hosts', { hosts: r.hosts.join(', '), port: r.port })
@@ -3289,6 +3289,8 @@ async function pairOverWifi() {
       const s = await (await fetch('/api/pair/status')).json();
       if (mine !== pairAttempt) return; // this dialog was closed (and maybe a new one opened) while waiting
       if (s.claims > r.claims) { onModalClose = () => { pairAttempt++; clearInterval(timer); }; closeModal(); toast(t('s.js.pairedWifi')); return; }
+      // A USB-connected phone is not proof that this Wi-Fi pairing code was claimed.
+      // Keep the dialog open until /api/pair/status confirms the one-time claim.
     } catch (_) { }
     if (mine !== pairAttempt) return;
     const ms = r.expiresAt - Date.now();
@@ -5494,7 +5496,14 @@ window.addEventListener('hashchange', route);
 route();
 applyLanguageUi(window.SmartPhoenixI18n?.getPref() || 'auto');
 fitLeads();
-load();
+const startupPairRequested = new URLSearchParams(location.search).get('pair') === '1';
+load().then(() => {
+  if (!startupPairRequested) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  // The desktop launch flow must always show the Wi-Fi QR code. A live phone session
+  // (including one established over USB) must not suppress the pairing window.
+  pairOverWifi();
+});
 setInterval(loadInfo, 5000);
 
 // The Smart-Phoenix brand mark is also a quick panel refresh control.

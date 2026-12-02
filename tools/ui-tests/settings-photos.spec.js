@@ -27,10 +27,15 @@ async function answerAlbums(page, albums) {
 
 // what the Advanced section's "Apply JSON" button does with the text in its box
 async function applyJson(page, photos) {
-  await page.evaluate(async (photos) => {
-    const cfg = await (await fetch('/api/settings')).json();
+  // page.goto resolves before the settings page's asynchronous load() finishes. Build on
+  // the config already rendered by that bootstrap, otherwise its late response can overwrite
+  // the test's Apply JSON action and put the photo source back to Folder.
+  await page.waitForFunction(() => document.getElementById('json')?.value.includes('"pages"'));
+  await page.evaluate((photos) => {
+    const editor = document.getElementById('json');
+    const cfg = JSON.parse(editor.value);
     cfg.photos = photos;
-    document.getElementById('json').value = JSON.stringify(cfg);
+    editor.value = JSON.stringify(cfg);
     document.getElementById('applyJson').click();
   }, photos);
 }
@@ -100,6 +105,7 @@ async function loadedAlbumsFrom(page) {
   await page.goto('/settings/#general');
   await applyJson(page, immich(ALBUM_B, 'Garden'));
   await answerAlbums(page, LOADED);
+  await expect(page.locator('#photosImmichLoad')).toBeVisible();
   await page.locator('#photosImmichLoad').click();
   await expect(page.locator('#photosImmichState')).toHaveText('2 albums');
   await expect(page.locator('#photosImmichAlbum option')).toHaveCount(3);
