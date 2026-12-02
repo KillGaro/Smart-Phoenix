@@ -39,14 +39,17 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
     }, set(fetcher) { inner = fetcher; } });
   }, info);
   await page.goto('/settings/');
-  // Use the actual bound settings control. The raw JSON editor is on the Advanced
-  // section and is not part of the sensor setup contract being tested.
+  // Wait until load() has bound the saved settings before exercising the Windows-only
+  // sensor section. loadInfo() owns its visibility and hides it on non-Windows systems.
   const port = page.locator('#lhmPort');
+  await expect(port).toHaveValue('8085');
+  await page.evaluate(() => loadInfo());
+  const help = page.locator('#lhmHelp');
+  await expect(help).toBeVisible();
   await expect(port).toBeVisible();
+  await expect(page.locator('#lhmSetup')).toContainText('8085');
   await port.fill('8085');
   await expect(port).toHaveValue('8085');
-  await expect(page.locator('#lhmSetup')).toContainText('8085');
-  await page.evaluate(() => loadInfo());
   const help = page.locator('#lhmHelp');
   await expect(help.locator('#lhmSetup')).toContainText('8085');
   await expect(help.getByRole('status')).toHaveText('Sensor source unavailable');
