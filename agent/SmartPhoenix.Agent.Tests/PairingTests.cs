@@ -82,6 +82,37 @@ public sealed class PairingTests
         Assert.DoesNotContain("<script", svg, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void WindowsStartupEnablesWifiWithoutReplacingExistingPairingKeys()
+    {
+        var dir = Directory.CreateTempSubdirectory("smart-phoenix-startup-lan-").FullName;
+        try
+        {
+            var config = new ConfigStore(Path.Combine(dir, "config.json"));
+            Assert.Null(config.Save("""{"lan":{"enabled":false,"port":8766,"token":"phone-key","webhookToken":"hook-key"}}"""));
+            Assert.Null(Program.EnableLanAtWindowsStartup(config, isWindows: true));
+            Assert.True(config.Get().Lan.Enabled);
+            Assert.Equal("phone-key", config.Get().Lan.Token);
+            Assert.Equal("hook-key", config.Get().Lan.WebhookToken);
+            Assert.Equal(8766, config.Get().Lan.Port);
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+
+    [Fact]
+    public void OtherPlatformsDoNotForceWifiOnAtStartup()
+    {
+        var dir = Directory.CreateTempSubdirectory("smart-phoenix-startup-no-lan-").FullName;
+        try
+        {
+            var config = new ConfigStore(Path.Combine(dir, "config.json"));
+            Assert.Null(config.Save("""{"lan":{"enabled":false}}"""));
+            Assert.Null(Program.EnableLanAtWindowsStartup(config, isWindows: false));
+            Assert.False(config.Get().Lan.Enabled);
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+
     private static Task<string?> ClaimBody(string? contentType, string body)
     {
         var ctx = new DefaultHttpContext();
