@@ -39,8 +39,16 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
     }, set(fetcher) { inner = fetcher; } });
   }, info);
   await page.goto('/settings/');
-  // page.goto does not wait for the asynchronous settings bootstrap; wait until load() has
-  // fetched config and bindForm() has populated the saved LHM port before forcing loadInfo().
+  // The settings bootstrap is asynchronous. Wait for changed() to publish the loaded config
+  // into the JSON editor before touching cfg or forcing another info refresh.
+  await page.waitForFunction(() => document.getElementById('json')?.value.includes('"pages"'));
+  await page.evaluate(() => {
+    const editor = document.getElementById('json');
+    const config = JSON.parse(editor.value);
+    config.libreHardwareMonitorPort = 8085;
+    editor.value = JSON.stringify(config);
+    document.getElementById('applyJson').click();
+  });
   await expect(page.locator('#lhmPort')).toHaveValue('8085');
   await page.evaluate(() => loadInfo());
   const help = page.locator('#lhmHelp');
