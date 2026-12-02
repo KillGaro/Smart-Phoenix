@@ -39,9 +39,9 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
     }, set(fetcher) { inner = fetcher; } });
   }, info);
   await page.goto('/settings/');
-  await expect(page.locator('#lhmSetup')).toContainText('8085', { timeout: 15000 });
   await page.evaluate(() => loadInfo());
   const help = page.locator('#lhmHelp');
+  await expect(help.locator('#lhmSetup')).toContainText('8085');
   await expect(help.getByRole('status')).toHaveText('Sensor source unavailable');
   const report = async (os, lhm) => {
     info = { os, sensors: { lhm }, devices: [], version: 'test' };
