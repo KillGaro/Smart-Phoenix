@@ -121,7 +121,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .wb small { font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 @container (max-height: 52px) { .wb small { display: none; } }
 @container (max-height: 36px) { .wb b { display: none; } }
-.rz { position: absolute; z-index: 3; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none; pointer-events: auto; background: linear-gradient(135deg, transparent 50%, var(--accent) 50%); border-bottom-right-radius: 8px; opacity: .7; }
+.rz { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, var(--accent) 50%); border-bottom-right-radius: 8px; opacity: .7; }
 .ed-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .palette { display: grid; grid-template-columns: 1fr; gap: 2px; max-height: 620px; overflow-y: auto; }
 .pal-cat { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 10px 0 2px 8px; }
@@ -930,8 +930,8 @@ body.nav-collapsed #nav { opacity:0;visibility:hidden;transform:translateX(-22px
 <body>
 <div class="sp-cosmos" aria-hidden="true"></div>
 <header id="hdr">
-  <img src="/favicon.ico" alt="Refresh Smart-Phoenix panel" data-i18n-alt="s.ui.refreshPanel" width="28" height="28" class="sp-brand-mark" role="button" tabindex="0" data-i18n-title="s.ui.refreshPanel" title="Refresh panel">
-  <button class="icon-btn nav-toggle" id="navToggle" type="button" data-i18n-aria="s.ui.toggleNavigation" aria-label="Toggle navigation" aria-expanded="true" data-i18n-title="s.ui.hideMenu" title="Hide menu">☰</button>
+  <img src="/favicon.ico" alt="Refresh Smart-Phoenix panel" width="28" height="28" class="sp-brand-mark" role="button" tabindex="0" title="Refresh panel">
+  <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="true" title="Hide menu">☰</button>
   <h1>Smart-Phoenix</h1><span class="ver" id="ver"></span>
   <span class="pill" id="phone"><i></i><span data-i18n="s.phoneStatus">Phone…</span></span>
   <button class="btn sm upd-top" id="updTop" hidden></button>
@@ -2414,24 +2414,7 @@ function renderCanvas(plan = null) {
       h('div', { class: 'wb-in' }, h('span', { class: 'wb-ico' }, rich(d.icon)), h('b', {}, d.name), h('small', {}, widgetSummary(w))),
       h('span', { class: 'rz', title: 'Resize' }));
     el.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${hh} / span ${ww}`;
-    // Start every gesture from Pointer Events so mouse, pen and touch share one
-    // reliable start event. Mouse movement/up use the compatibility mouse stream below.
-    el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || e.target.closest('.rz')) return;
-      startDrag(e, w, i, 'move');
-    });
-    el.querySelector('.rz').addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      e.stopPropagation();
-      startDrag(e, w, i, 'resize');
-    });
-    el.addEventListener('click', () => {
-      selWidget = i;
-      canvas.querySelectorAll('.wb').forEach((b) => b.classList.toggle('sel', b.dataset.i === String(i)));
-      renderInspector();
-      // Keep the canvas selection in sync even when pointerdown already selected this widget.
-      canvas.querySelectorAll('.wb').forEach((b) => b.classList.toggle('sel', b.dataset.i === String(i)));
-    });
+    el.addEventListener('pointerdown', (e) => startDrag(e, w, i, e.target.classList.contains('rz') ? 'resize' : 'move'));
 
     if (w.type === 'stack') {
       el.addEventListener('dragover', (e) => {
@@ -2487,6 +2470,7 @@ function renderCanvas(plan = null) {
 }
 
 function startDrag(e, w, i, mode) {
+  e.preventDefault();
   const canvas = $('canvas'), p = curPage(), d = widgetDef(w.type);
   if (selWidget !== i) { selWidget = i; renderInspector(); }
   canvas.querySelectorAll('.wb').forEach((b) => b.classList.toggle('sel', b.dataset.i === String(i)));
@@ -2503,11 +2487,7 @@ function startDrag(e, w, i, mode) {
     at = plan ? plan.get(w) : place(w);
     if (!at) return false;
     const r = canvas.getBoundingClientRect();
-    // Automatic Upright can draw a grid whose dimensions differ from the selected editor preset.
-    // Use the dimensions actually rendered on the canvas for drag deltas and resize limits.
-    cols = +canvas.dataset.cols || gridCols();
-    rows = +canvas.dataset.rows || gridRows();
-    cw = r.width / cols; ch = r.height / rows; s = { ...at };
+    cols = gridCols(); rows = gridRows(); cw = r.width / cols; ch = r.height / rows; s = { ...at };
     el = canvas.querySelector(`.wb[data-i="${i}"]`);
     return true;
   };
@@ -2516,7 +2496,6 @@ function startDrag(e, w, i, mode) {
     if (stuck) return;
     if (!started) {
       if (Math.abs(ev.clientX - sx) < slopX && Math.abs(ev.clientY - sy) < slopY) return;
-      if (ev.cancelable) ev.preventDefault();
       started = true;
       // a widget that would be left off the page's own layout cannot be dragged there; it is listed under the canvas
       if (!begin()) { stuck = true; return; }
@@ -2543,42 +2522,14 @@ function startDrag(e, w, i, mode) {
       moved = true;
     }
   };
-  // Capture on the persistent canvas, not the widget: the first upright drag re-renders its children.
-  const isMouse = e.type === 'mousedown' || e.pointerType === 'mouse';
-  const pointerId = e.pointerId;
-  const onPointerMove = (ev) => { if (ev.pointerId === pointerId) onMove(ev); };
-  let finished = false;
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    cleanup();
+  const onUp = () => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
     if (moved) { changed(); if (converted) renderCanvas(); renderInspector(); }
-    else {
-      // A click selects the widget without converting the automatic upright layout into a saved one.
-      selWidget = i;
-      canvas.querySelectorAll('.wb').forEach((b) => b.classList.toggle('sel', b.dataset.i === String(i)));
-      renderInspector();
-      if (started && plan) renderCanvas();
-    }
+    else if (started && plan) renderCanvas(); // nothing changed: back to the automatic layout
   };
-  const cleanup = () => {
-    document.removeEventListener('pointermove', onPointerMove, true);
-    document.removeEventListener('pointerup', onUp, true);
-    document.removeEventListener('pointercancel', onCancel, true);
-  };
-  const onUp = (ev) => { if (ev.pointerId === pointerId) finish(); };
-  const onMouseUp = () => finish();
-  const onMouseMove = (ev) => onMove(ev);
-  const onCancel = (ev) => {
-    if (ev.pointerId !== pointerId) return;
-    cleanup();
-    if (started && plan) renderCanvas();
-  };
-  // Keep the entire gesture on Pointer Events. Mixing pointerdown with mousemove/mouseup
-  // can lose the matching completion event in Chromium/WebView and leave the editor stale.
-  document.addEventListener('pointermove', onPointerMove, true);
-  document.addEventListener('pointerup', onUp, true);
-  document.addEventListener('pointercancel', onCancel, true);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
 }
 
 let palQuery = '';
@@ -3125,19 +3076,11 @@ function steamGamesEditor(w, o, set) {
 // A widget saved before this editor keeps its comma-separated "entities" text; the rows start from it and take over on the first edit.
 const HA_EMOJIS = ['💡', '🔌', '🌀', '🪟', '🚪', '🔒', '🔓', '🎵', '📺', '🎬', '📜', '🤖', '🌡️', '💧', '⚡', '🔋', '🏃', '🧍', '🧹', '📷', '🔘', '☀️', '🌙', '⛅', '🔥', '❄️', '🚿', '🛋️', '🛏️', '🍳', '☕', '🌱', '🪴', '🌫️', '🔊', '📶', '🏠', '🚗', '🧺', '🖨️'];
 let haPicker = null; // the entity list for the autocomplete, fetched once per page load
-let haPickerRequest = null;
 function haLoadPicker(list) {
   const fill = (d) => list.replaceChildren(...(d.entities || []).map((e) => h('option', { value: e.id }, e.name)));
   if (haPicker) { fill(haPicker); return; }
-  // Share an in-flight request between inspector redraws. Cache only a successful answer;
-  // after an error, the next redraw/open can retry when Home Assistant is back.
-  if (haPickerRequest) { haPickerRequest.then((d) => { if (d) fill(d); }); return; }
-  haPickerRequest = fetch('/api/ha/entities').then((r) => r.json()).then((d) => {
-    if (d.error) return null;
-    haPicker = d;
-    return d;
-  }).catch(() => null).finally(() => { haPickerRequest = null; });
-  haPickerRequest.then((d) => { if (d) fill(d); });
+  // only a successful answer is kept, so reopening the editor retries after Home Assistant comes back
+  fetch('/api/ha/entities').then((r) => r.json()).then((d) => { if (d.error) return; haPicker = d; fill(d); }).catch(() => {});
 }
 function haItemsEditor(w, o, set) {
   const HA_MAX = 200, MAX_ID = 120, MAX_NAME = 80, MAX_ICON = 16; // the agent and the phone read at most 200 usable rows
@@ -3333,8 +3276,8 @@ async function pairOverWifi() {
         h('b', {}, t('s.wifi.step1')),
         h('img', { src: svg(r.appQr), alt: t('s.pair.downloadQr') }),
         h('small', { class: 'hint' }, t('s.wifi.step1Hint'))) : h('div', { class: 'pair-qr' },
-        h('b', {}, t('s.pair.apkNotPublished')),
-        h('small', { class: 'hint' }, t('s.pair.buildApkLocally'))),
+        h('b', {}, 'Smart-Phoenix APK not published'),
+        h('small', { class: 'hint' }, 'Build the APK locally using BUILD-APK.bat and install it on the phone first.')),
       pairBox),
     h('p', { class: 'hint', style: 'margin:0' }, r.hosts.length
       ? t('s.pair.hosts', { hosts: r.hosts.join(', '), port: r.port })
@@ -3497,25 +3440,13 @@ $('installApp').onclick = async () => {
 let immichAlbums = [];   // the last list the agent sent; the chosen album is shown against it, also after Apply JSON or Revert
 let immichFor = '';      // the address and key that list was loaded with (compared in memory, never put in the page)
 let immichLoadSeq = 0;   // the newest Load albums request: an older answer is dropped
-let immichPendingFor = '';
-let immichAbort = null;
 const immichConnection = () => JSON.stringify([cfg.photos.immichUrl, cfg.photos.immichKey]);
-function invalidateImmichConnection() {
-  immichLoadSeq++;
-  immichAbort?.abort();
-  immichAbort = null;
-  immichPendingFor = '';
-  immichAlbums = [];
-  immichFor = '';
-  $('photosImmichState').textContent = '';
-  fillAlbums([], cfg.photos.immichAlbum, cfg.photos.immichAlbumName);
-}
 function renderPhotoSource() {
   const immich = cfg.photos.source === 'immich';
   $('photosFolderBox').hidden = immich;
   $('photosImmichBox').hidden = !immich;
-  // Both cached results and in-flight requests belong to one exact address/key pair.
-  if ((immichFor && immichFor !== immichConnection()) || (immichPendingFor && immichPendingFor !== immichConnection())) invalidateImmichConnection();
+  // another server (or key) has other albums: the list is kept only for the connection it came from
+  if (immichAlbums.length && immichFor !== immichConnection()) { immichAlbums = []; immichFor = ''; $('photosImmichState').textContent = ''; }
   fillAlbums(immichAlbums, cfg.photos.immichAlbum, cfg.photos.immichAlbumName);
 }
 function fillAlbums(albums, current, currentName) {
@@ -3530,11 +3461,6 @@ function fillAlbums(albums, current, currentName) {
   }
   sel.value = current || '';
 }
-for (const selector of ['[data-bind="photos.immichUrl"]', '[data-bind="photos.immichKey"]']) {
-  const field = document.querySelector(selector);
-  field?.addEventListener('input', invalidateImmichConnection);
-  field?.addEventListener('change', invalidateImmichConnection);
-}
 $('photosImmichAlbum').onchange = () => {
   const o = $('photosImmichAlbum').selectedOptions[0];
   cfg.photos.immichAlbum = o ? o.value : '';
@@ -3545,30 +3471,23 @@ $('photosImmichLoad').onclick = async () => {
   const state = $('photosImmichState');
   const conn = immichConnection(), seq = ++immichLoadSeq;
   state.textContent = t('s.js.immichLoading');
-  // Keep requests concurrent so the newest response wins, but invalidate all of them when credentials change.
+  // the agent gives up on the server after 30 s; this is a little longer, so a lost agent doesn't leave "Loading…" for good
   const abort = new AbortController();
-  immichAbort = abort;
-  immichPendingFor = conn;
   const timer = setTimeout(() => abort.abort(), 35000);
   try {
     const r = await (await fetch('/api/immich/albums', { method: 'POST', signal: abort.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: cfg.photos.immichUrl, key: cfg.photos.immichKey }) })).json();
-    if (seq !== immichLoadSeq) return; // a newer request or changed connection is the one that counts
+    if (seq !== immichLoadSeq) return; // a newer request is the one that counts
     if (conn !== immichConnection()) { state.textContent = ''; return; } // the address or key changed while it was out
     if (r.error) { state.textContent = r.error; return; }
     immichAlbums = r.albums;
     immichFor = conn;
-    immichPendingFor = '';
     fillAlbums(immichAlbums, cfg.photos.immichAlbum, cfg.photos.immichAlbumName);
     state.textContent = r.albums.length ? t('s.js.immichCount', { n: r.albums.length }) : t('s.js.immichNone');
   } catch (_) {
     // only the newest request speaks for the status; if the address or key changed meanwhile, there is nothing to report for it
     if (seq === immichLoadSeq) state.textContent = conn === immichConnection() ? t('s.js.immichFailed') : '';
   }
-  finally {
-    clearTimeout(timer);
-    if (immichAbort === abort) immichAbort = null;
-    if (immichPendingFor === conn && seq === immichLoadSeq) immichPendingFor = '';
-  }
+  finally { clearTimeout(timer); }
 };
 $('haTest').onclick = async () => {
   $('haState').textContent = 'checking…';
@@ -5020,8 +4939,7 @@ function renderAppearanceSettings() {
 }
 
 function renderLhmSetup() {
-  // Match the agent's default even before an older config has been normalized in the editor.
-  const port = cfg?.libreHardwareMonitorPort ?? 8085;
+  const port = cfg?.libreHardwareMonitorPort;
   if (Number.isInteger(port) && port >= 1 && port <= 65535) $('lhmSetup').textContent = t('s.lhm.setup', { port });
 }
 // tc() with {name} placeholders filled in after the lookup; a declaration so code above may call it too
@@ -5062,8 +4980,6 @@ function applyLanguageUi(langPref) {
   if ($('langSel')) $('langSel').value = I18n.getPref();
   if ($('displayLangSel')) $('displayLangSel').value = I18n.getPref();
   I18n.applyDom();
-  const navToggle = $('navToggle');
-  if (navToggle) navToggle.title = I18n.t(document.body.classList.contains('nav-collapsed') ? 's.ui.showMenu' : 's.ui.hideMenu');
   renderLhmSetup();
   updateStageText();
   $('chargeRangeAnd').textContent = tc('and');
@@ -5192,14 +5108,9 @@ function renderLanStatus() {
     : lanInfo.active ? t('s.wifi.listening', { port: lanInfo.port }) : t('s.wifi.restartToListen');
 }
 
-let infoLoadSequence = 0;
 async function loadInfo() {
-  const sequence = ++infoLoadSequence;
   try {
     const i = await (await fetch('/api/info')).json();
-    // Initial page loading and an explicit refresh can overlap. Never let an older response
-    // overwrite the state reported by a newer request.
-    if (sequence !== infoLoadSequence) return;
     $('ver').textContent = 'v' + i.version;
     const pill = $('phone');
     pill.className = 'pill' + (i.connected ? ' on' : '');
@@ -5208,7 +5119,6 @@ async function loadInfo() {
     osName = i.os || 'windows';
     if (osName !== osBefore && $('controlSettings')?.childElementCount) renderControlSettings(); // the listening switch is per system
     $('lhmHelp').hidden = osName !== 'windows';
-    renderLhmSetup();
     const lhm = i.sensors?.lhm;
     const lhmStatus = $('lhmStatus');
     const lhmKey = lhm === 'connected' ? 's.lhm.connected' : lhm === 'unavailable' ? 's.lhm.unavailable' : 's.lhm.checking';
@@ -5529,7 +5439,7 @@ $('applyJson').onclick = () => {
     cfg = c;
     fillDefaults();
     $('jsonErr').textContent = '';
-    renderPages(); renderDeck(); renderRules(); renderCalendars(); renderFeeds(); renderCameras(); renderConsole(); renderNetAdapters(); renderPhones(); renderCharge(); bindForm(); renderPhotoSource(); changed(); toast(t('s.jsonLoaded'));
+    renderPages(); renderDeck(); renderRules(); renderCalendars(); renderFeeds(); renderCameras(); renderConsole(); renderNetAdapters(); renderPhones(); renderCharge(); bindForm(); changed(); toast(t('s.jsonLoaded'));
   }
   catch (e) { $('jsonErr').textContent = e instanceof SyntaxError ? tc('Invalid settings JSON.') : e.message; }
 };
@@ -5573,7 +5483,7 @@ window.addEventListener('hashchange', route);
   const apply = () => {
     document.body.classList.toggle('nav-collapsed', collapsed);
     toggle.setAttribute('aria-expanded', String(!collapsed));
-    toggle.title = window.SmartPhoenixI18n?.t(collapsed ? 's.ui.showMenu' : 's.ui.hideMenu') || (collapsed ? 'Show menu' : 'Hide menu');
+    toggle.title = collapsed ? 'Show menu' : 'Hide menu';
   };
   toggle.addEventListener('click', () => {
     collapsed = !collapsed; apply();
