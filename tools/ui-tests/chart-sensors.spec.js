@@ -39,17 +39,13 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
     }, set(fetcher) { inner = fetcher; } });
   }, info);
   await page.goto('/settings/');
-  // The settings bootstrap is asynchronous. Wait for changed() to publish the loaded config
-  // into the JSON editor before touching cfg or forcing another info refresh.
-  await page.waitForFunction(() => document.getElementById('json')?.value.includes('"pages"'));
-  await page.evaluate(() => {
-    const editor = document.getElementById('json');
-    const config = JSON.parse(editor.value);
-    config.libreHardwareMonitorPort = 8085;
-    editor.value = JSON.stringify(config);
-    document.getElementById('applyJson').click();
-  });
-  await expect(page.locator('#lhmPort')).toHaveValue('8085');
+  // Use the actual bound settings control. The raw JSON editor is on the Advanced
+  // section and is not part of the sensor setup contract being tested.
+  const port = page.locator('#lhmPort');
+  await expect(port).toBeVisible();
+  await port.fill('8085');
+  await expect(port).toHaveValue('8085');
+  await expect(page.locator('#lhmSetup')).toContainText('8085');
   await page.evaluate(() => loadInfo());
   const help = page.locator('#lhmHelp');
   await expect(help.locator('#lhmSetup')).toContainText('8085');
