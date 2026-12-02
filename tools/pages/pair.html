@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Pair Smart-Phoenix</title>
+<title>Подключение Smart-Phoenix</title>
 <link rel="icon" href="../favicon.ico">
 <style>
 :root { --bg: #07090d; --panel: #10141b; --line: #232a35; --text: #eef2f6; --muted: #8a94a3; --accent: #2dd4bf; --warn: #f59e0b; color-scheme: dark; }
@@ -27,47 +27,43 @@ code { font-size: 13px; }
 </head>
 <body>
 <div class="wrap">
-  <header><img src="../favicon.ico" alt=""><h1>Pair Smart-Phoenix</h1></header>
+  <header><img src="../favicon.ico" alt=""><h1>Подключение Smart-Phoenix</h1></header>
 
   <div class="card" id="ok" hidden>
-    <h2>Pair this phone with a computer?</h2>
-    <p class="muted">“<span id="pc"></span>” at <span id="hosts"></span>. Check that the computer's pairing window shows the code
-      <b id="check"></b>, and continue only if you started pairing there.</p>
-    <a class="btn primary" id="open" href="#">Open in Smart-Phoenix</a>
-    <p class="muted" id="plainWrap" hidden style="margin-top:10px">Did a store open instead? Some browsers send app links there;
-      <a id="plain" href="#" style="color:var(--accent)">open the pairing link directly</a>. If Android then asks which app to
-      open it with, choose Smart-Phoenix: another app that accepts these links would get the pairing code.</p>
-    <p class="muted" style="margin-top:10px">The pairing code works once, for 5 minutes. If it expired, start pairing again on the computer.</p>
+    <h2>Подключить этот телефон к компьютеру?</h2>
+    <p class="muted">Компьютер «<span id="pc"></span>» доступен по адресу <span id="hosts"></span>. Убедитесь, что в окне подключения на компьютере отображается код
+      <b id="check"></b>, и продолжайте, только если вы сами начали подключение на компьютере.</p>
+    <a class="btn primary" id="open" href="#">Открыть в Smart-Phoenix</a>
+    <p class="muted" id="plainWrap" hidden style="margin-top:10px">Открылся магазин приложений? Некоторые браузеры перенаправляют ссылки приложения туда.
+      <a id="plain" href="#" style="color:var(--accent)">Открыть ссылку для подключения напрямую</a>. Если Android спросит, каким приложением её открыть, выберите Smart-Phoenix. Другое приложение, принимающее такие ссылки, получит код подключения.</p>
+    <p class="muted" style="margin-top:10px">Код подключения одноразовый и действует 5 минут. Если срок истёк, начните подключение заново на компьютере.</p>
   </div>
 
   <div class="card" id="bad" hidden>
-    <h2 class="warn">This pairing link is incomplete</h2>
-    <p class="muted">Scan the QR code again from Smart-Phoenix on the computer: Settings › General › Wi-Fi &amp; Tailscale › Pair a phone over Wi-Fi.</p>
+    <h2 class="warn">Ссылка для подключения неполная</h2>
+    <p class="muted">Повторно отсканируйте QR-код, открытый в Smart-Phoenix на компьютере: Настройки › Общие › Wi-Fi и Tailscale › Подключить телефон по Wi-Fi.</p>
   </div>
 
   <div class="card" id="cannotOpen" hidden>
-    <h2 class="warn">The Smart-Phoenix app didn't open</h2>
-    <p class="muted">If Smart-Phoenix isn't installed yet, use the download button below, then scan the QR code again.
-      If it's already installed, try one of these options:</p>
+    <h2 class="warn">Не удалось открыть приложение Smart-Phoenix</h2>
+    <p class="muted">Если Smart-Phoenix ещё не установлено, скачайте и установите приложение с помощью кнопки ниже, а затем повторно отсканируйте QR-код.
+      Если приложение уже установлено, попробуйте один из вариантов:</p>
     <ul class="muted" style="margin:8px 0 0 18px;padding:0">
-      <li>scan the code with the phone's camera, or open the pairing page in Chrome, which hands app links to the app
-        reliably;</li>
-      <li>or use the direct pairing link the pairing page shows under <b>Open in Smart-Phoenix</b>;</li>
-      <li>or skip Wi-Fi pairing: plug the phone in once over USB and the agent pairs it there.</li>
+      <li>отсканируйте QR-код камерой телефона или откройте страницу подключения в Chrome — он надёжно передаёт ссылки приложению;</li>
+      <li>либо используйте прямую ссылку для подключения, указанную на странице под кнопкой <b>«Открыть в Smart-Phoenix»</b>;</li>
+      <li>либо пропустите подключение по Wi-Fi: один раз подключите телефон к компьютеру через USB, чтобы агент выполнил сопряжение.</li>
     </ul>
-    <p class="muted" style="margin-top:10px">The pairing code works once, for 5 minutes; start pairing again if it
-      expired.</p>
+    <p class="muted" style="margin-top:10px">Код подключения одноразовый и действует 5 минут. Если срок истёк, начните подключение заново.</p>
   </div>
 
   <div class="card">
-    <h2>No Smart-Phoenix app yet?</h2>
-    <p class="muted">Install it first (Android 5.0 or later), then scan the QR code again.</p>
-    <a class="btn secondary" href="https://github.com/KillGaro/Smart-Phoenix/releases/latest">Download upstream PhoneBox app</a>
+    <h2>Приложение Smart-Phoenix ещё не установлено?</h2>
+    <p class="muted">Сначала установите его (Android 5.0 или новее), затем повторно отсканируйте QR-код.</p>
+    <a class="btn secondary" href="https://github.com/KillGaro/Smart-Phoenix/releases/latest">Скачать приложение для Android</a>
   </div>
 
-  <p class="muted">This page runs only in your browser. The pairing details are in the part of the link after <code>#</code>,
-    which browsers never send to a server, and the page removes them from your history.
-    <a href="https://github.com/KillGaro/Smart-Phoenix/blob/main/PRIVACY.md" style="color:var(--accent)">Privacy policy</a></p>
+  <p class="muted">Эта страница работает только в вашем браузере. Данные для подключения находятся в части ссылки после символа <code>#</code> — браузер не отправляет её на сервер. Страница также удаляет эти данные из истории браузера.
+    <a href="https://github.com/KillGaro/Smart-Phoenix/blob/main/PRIVACY.md" style="color:var(--accent)">Политика конфиденциальности</a></p>
 </div>
 <script>
 (() => {
@@ -94,17 +90,12 @@ code { font-size: 13px; }
   if (!ok) { document.getElementById('bad').hidden = false; return; }
   p.set('h', hosts.join(','));
   p.set('port', String(port));
-  document.getElementById('pc').textContent = (p.get('pc') || 'your computer').slice(0, 64);
-  document.getElementById('hosts').textContent = hosts.join(', ') + ' (port ' + port + ')';
+  document.getElementById('pc').textContent = (p.get('pc') || 'ваш компьютер').slice(0, 64);
+  document.getElementById('hosts').textContent = hosts.join(', ') + ' (порт ' + port + ')';
   document.getElementById('check').textContent = (p.get('fp').slice(0, 4) + ' ' + p.get('fp').slice(4, 8)).toUpperCase();
-  // Chrome on Android opens intent:// links in the app or follows the fallback if it cannot open the app;
-  // other browsers get the plain smart-phoenix:// link. The intent names the package, so no other app that claims the
-  // smart-phoenix:// scheme receives the one-time code. Some browsers (common on LineageOS) send such a link to the Play Store
-  // even with the app installed (#175); for them the plain link is offered below, only as a choice the user makes.
   // rebuilt from the checked fields only, so nothing else from the link reaches the intent syntax
   const query = ['v', 'pc', 'fp', 'port', 'h', 'c'].filter((k) => p.has(k)).map((k) => k + '=' + encodeURIComponent(p.get(k))).join('&');
   const android = /Android/i.test(navigator.userAgent);
-  // A query parameter loads the fallback even in the tab that already shows the pairing card (#175).
   const fallback = encodeURIComponent('https://killgaro.github.io/Smart-Phoenix/pair/?cannot-open=1');
   document.getElementById('open').href = android
     ? `intent://pair?${query}#Intent;scheme=smart-phoenix;package=com.smartphoenix.panel;S.browser_fallback_url=${fallback};end`
