@@ -767,9 +767,9 @@ test('the pairing page hands a checked link to the app and clears it from the ad
   await page.goto('about:blank');
   await page.goto(`/pair/${fallback.search}${fallback.hash}`);
   await expect(page.locator('#cannotOpen')).toBeVisible();
-  await expect(page.getByRole('heading', { name: "The Smart-Phoenix app didn't open" })).toBeVisible();
-  await expect(page.locator('#cannotOpen')).toContainText("If Smart-Phoenix isn't installed yet");
-  await expect(page.getByRole('link', { name: 'Download the app' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Не удалось открыть приложение Smart-Phoenix' })).toBeVisible();
+  await expect(page.locator('#cannotOpen')).toContainText('Если Smart-Phoenix ещё не установлено');
+  await expect(page.getByRole('link', { name: 'Скачать приложение для Android' })).toBeVisible();
   await expect(page.locator('#bad')).toBeHidden();
   await expect(page.locator('#ok')).toBeHidden();
   expect(page.url()).toBe(new URL('/pair/', baseURL).href);
