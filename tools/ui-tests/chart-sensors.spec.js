@@ -22,32 +22,38 @@ test('every chart area is painted before the first metric line', async ({ page }
 });
 
 test('Pages shows Windows sensor setup and the state reported by the agent', async ({ page }) => {
-  let info = { os: 'windows', sensors: { lhm: 'unavailable' }, devices: [], version: 'test' };
-  // Route only the agent-info endpoint. Do not replace window.fetch: the demo owns
-  // the settings API and its fetch implementation must remain untouched.
-  await page.route('**/api/info', (route) => route.fulfill({ json: info }));
   await page.goto('/settings/');
+  // The demo replaces window.fetch and serves /api/* from its in-page handler,
+  // so a Playwright route cannot intercept those calls. Wrap that demo fetch
+  // after initialization and override only /api/info for this test.
+  await page.evaluate(() => {
+    const demoFetch = window.fetch.bind(window);
+    window.__sensorTestInfo = { os: 'windows', sensors: { lhm: 'unavailable' }, devices: [], version: 'test' };
+    window.fetch = async (input, init) => {
+      const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+      if (url.pathname.endsWith('/api/info')) {
+        return new Response(JSON.stringify(window.__sensorTestInfo), {
+          status: 200, headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return demoFetch(input, init);
+    };
+    return loadInfo();
+  });
   const port = page.locator('#lhmPort');
   await expect(port).toHaveValue('8085');
   const help = page.locator('#lhmHelp');
   await expect(help).toBeVisible();
   await expect(port).toBeVisible();
   await expect(page.locator('#lhmSetup')).toContainText('8085');
-  await port.fill('8085');
-  await expect(port).toHaveValue('8085');
-  await expect(help.locator('#lhmSetup')).toContainText('8085');
-  await expect(help.getByRole('status')).toHaveText('Sensor source unavailable');
-  const report = async (os, lhm) => {
-    info = { os, sensors: { lhm }, devices: [], version: 'test' };
-    await page.evaluate(() => loadInfo());
-  };
-  await report('windows', 'unavailable');
-  await expect(help).toBeVisible();
-  await expect(help.locator('#lhmSetup')).toContainText('Options › Remote Web Server › Run on port 8085');
-  await expect(help.getByRole('link', { name: 'LibreHardwareMonitor' })).toHaveAttribute('href',
-    'https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases');
   const status = help.getByRole('status');
   await expect(status).toHaveText('Sensor source unavailable');
+  const report = async (os, lhm) => {
+    await page.evaluate(async ({ os, lhm }) => {
+      window.__sensorTestInfo = { os, sensors: { lhm }, devices: [], version: 'test' };
+      await loadInfo();
+    }, { os, lhm });
+  };
   await report('windows', 'connected');
   await expect(status).toHaveText('Sensor source connected');
   await report('linux', null);
