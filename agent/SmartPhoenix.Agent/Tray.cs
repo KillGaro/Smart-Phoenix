@@ -127,6 +127,12 @@ public sealed class Tray : IHostedService
             try { host.BeginInvoke(() => _icon.Text = Tooltip(UiCulture())); } catch { }
         };
 
+        // Open the pairing flow only after Kestrel is ready; the page checks whether a phone is already connected.
+        _life.ApplicationStarted.Register(() =>
+        {
+            try { host.BeginInvoke(() => OpenUrl(SettingsUrl + "?pair=1")); } catch { }
+        });
+
         Application.Run(_ctx);
         _icon.Visible = false;
         _icon.Dispose();
