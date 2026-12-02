@@ -573,6 +573,21 @@ test('the settings page loads and its sections open', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('desktop startup opens the Wi-Fi QR pairing dialog even when a phone is already connected', async ({ page }) => {
+  await page.route('**/api/info', route => route.fulfill({ json: { connected: true, via: 'Wi-Fi' } }));
+  await page.route('**/api/pair/start', route => route.fulfill({ json: {
+    enabled: true, pc: 'DESKTOP-PC', qr: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>',
+    appQr: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>',
+    check: 'ABCD 1234', hosts: ['192.168.1.20'], port: 8766,
+    expiresAt: Date.now() + 300000, claims: 0, attempt: 1
+  } }));
+  await page.route('**/api/pair/status', route => route.fulfill({ json: { claims: 0 } }));
+  await page.goto('/settings/?pair=1');
+  await expect(page.locator('#modal')).toBeVisible();
+  await expect(page.locator('#modalBody h3')).toContainText('DESKTOP-PC');
+  await expect(page.locator('#modalBody .pair-qr img')).toHaveCount(2);
+});
+
 test('pairing over Wi-Fi shows both QR codes and cancels the code when closed', async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 1280, height: 860 });
