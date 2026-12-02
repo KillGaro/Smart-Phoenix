@@ -50,7 +50,6 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
   await expect(page.locator('#lhmSetup')).toContainText('8085');
   await port.fill('8085');
   await expect(port).toHaveValue('8085');
-  const help = page.locator('#lhmHelp');
   await expect(help.locator('#lhmSetup')).toContainText('8085');
   await expect(help.getByRole('status')).toHaveText('Sensor source unavailable');
   const report = async (os, lhm) => {
