@@ -23,27 +23,12 @@ test('every chart area is painted before the first metric line', async ({ page }
 
 test('Pages shows Windows sensor setup and the state reported by the agent', async ({ page }) => {
   let info = { os: 'windows', sensors: { lhm: 'unavailable' }, devices: [], version: 'test' };
-  await page.addInitScript((initial) => {
-    const nativeFetch = window.fetch.bind(window);
-    let inner = nativeFetch, depth = 0;
-    window.__sensorInfo = initial;
-    Object.defineProperty(window, 'fetch', { configurable: true, get() {
-      return (input, init) => {
-        const raw = input instanceof Request ? input.url : String(input);
-        const path = new URL(raw, location.href).pathname;
-        if (!depth && path === '/api/info') return Promise.resolve(Response.json(window.__sensorInfo));
-        if (!depth && path === '/api/lan') return Promise.resolve(Response.json({ hosts: [] }));
-        depth++;
-        try { return inner(input, init); } finally { depth--; }
-      };
-    }, set(fetcher) { inner = fetcher; } });
-  }, info);
+  // Route only the agent-info endpoint. Do not replace window.fetch: the demo owns
+  // the settings API and its fetch implementation must remain untouched.
+  await page.route('**/api/info', (route) => route.fulfill({ json: info }));
   await page.goto('/settings/');
-  // Wait until load() has bound the saved settings before exercising the Windows-only
-  // sensor section. loadInfo() owns its visibility and hides it on non-Windows systems.
   const port = page.locator('#lhmPort');
   await expect(port).toHaveValue('8085');
-  await page.evaluate(() => loadInfo());
   const help = page.locator('#lhmHelp');
   await expect(help).toBeVisible();
   await expect(port).toBeVisible();
@@ -54,7 +39,6 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
   await expect(help.getByRole('status')).toHaveText('Sensor source unavailable');
   const report = async (os, lhm) => {
     info = { os, sensors: { lhm }, devices: [], version: 'test' };
-    await page.evaluate((value) => { window.__sensorInfo = value; }, info);
     await page.evaluate(() => loadInfo());
   };
   await report('windows', 'unavailable');
@@ -69,7 +53,6 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
   await report('linux', null);
   await expect(help).toBeHidden();
 });
-
 test('the Windows sensor port rejects invalid values and stays set after Save', async ({ page }) => {
   await page.goto('/settings/');
   const port = page.locator('#lhmPort');
