@@ -2505,7 +2505,11 @@ function startDrag(e, w, i, mode) {
     at = plan ? plan.get(w) : place(w);
     if (!at) return false;
     const r = canvas.getBoundingClientRect();
-    cols = gridCols(); rows = gridRows(); cw = r.width / cols; ch = r.height / rows; s = { ...at };
+    // Automatic Upright can draw a grid whose dimensions differ from the selected editor preset.
+    // Use the dimensions actually rendered on the canvas for drag deltas and resize limits.
+    cols = +canvas.dataset.cols || gridCols();
+    rows = +canvas.dataset.rows || gridRows();
+    cw = r.width / cols; ch = r.height / rows; s = { ...at };
     el = canvas.querySelector(`.wb[data-i="${i}"]`);
     return true;
   };
@@ -2546,7 +2550,10 @@ function startDrag(e, w, i, mode) {
   // gesture on that single event stream so pointerup cannot race a mousedown fallback.
   const pointerId = e.pointerId;
   const onPointerMove = (ev) => { if (ev.pointerId === pointerId) onMove(ev); };
+  let finished = false;
   const finish = () => {
+    if (finished) return;
+    finished = true;
     cleanup();
     if (moved) { changed(); if (converted) renderCanvas(); renderInspector(); }
     else {
@@ -2577,6 +2584,11 @@ function startDrag(e, w, i, mode) {
   document.addEventListener('pointermove', onPointerMove, true);
   document.addEventListener('pointerup', onUp, true);
   document.addEventListener('pointercancel', onCancel, true);
+  // Keep the mouse fallback: some WebViews (and test/browser integrations) emit an
+  // incomplete PointerEvent sequence for resize handles. finish() is idempotent, so
+  // the compatibility mouseup cannot commit the same gesture twice.
+  document.addEventListener('mousemove', onMouseMove, true);
+  document.addEventListener('mouseup', onMouseUp, true);
 }
 
 let palQuery = '';
