@@ -39,6 +39,9 @@ test('Pages shows Windows sensor setup and the state reported by the agent', asy
     }, set(fetcher) { inner = fetcher; } });
   }, info);
   await page.goto('/settings/');
+  // page.goto does not wait for the asynchronous settings bootstrap; wait until load() has
+  // fetched config and bindForm() has populated the saved LHM port before forcing loadInfo().
+  await expect(page.locator('#lhmPort')).toHaveValue('8085');
   await page.evaluate(() => loadInfo());
   const help = page.locator('#lhmHelp');
   await expect(help.locator('#lhmSetup')).toContainText('8085');
