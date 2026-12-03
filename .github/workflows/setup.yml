@@ -12,13 +12,13 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash -n setup.sh scripts/install.sh scripts/uninstall.sh
       - run: python3 tools/test-unix-setup-phone.py
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - shell: pwsh
         run: |
           $issues = Invoke-ScriptAnalyzer -Path setup.ps1, scripts/install.ps1 -Severity Error, ParseError
