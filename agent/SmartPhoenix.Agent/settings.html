@@ -5494,7 +5494,13 @@ window.addEventListener('hashchange', route);
 route();
 applyLanguageUi(window.SmartPhoenixI18n?.getPref() || 'auto');
 fitLeads();
-load();
+const startupPairRequested = new URLSearchParams(location.search).get('pair') === '1';
+load().then(() => {
+  if (!startupPairRequested) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  // The desktop startup flow explicitly requests Wi-Fi pairing, even if a phone is already connected.
+  pairOverWifi();
+});
 setInterval(loadInfo, 5000);
 
 // The Smart-Phoenix brand mark is also a quick panel refresh control.
