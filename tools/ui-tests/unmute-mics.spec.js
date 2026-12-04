@@ -67,7 +67,7 @@ test('the button and its answer are translated', async ({ page }) => {
   const { id } = await mic(page);
   await command(page, `command/device?id=${id}&muted=false`);
   await command(page, 'command/panic');
-  const unmute = page.getByRole('button', { name: /микрофон/i });
+  const unmute = page.getByRole('button', { name: 'Включить микрофоны', exact: true });
   await expect(unmute).toBeVisible();
   await unmute.click();
   await expect(page.locator('#toast')).toContainText(/микрофон/i);
