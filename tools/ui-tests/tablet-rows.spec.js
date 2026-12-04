@@ -22,6 +22,7 @@ async function openEditor(page, tabletRows = true) {
   await seed(page, tabletRows);
   await page.goto('/settings/#pages');
   await expect(page.locator('#canvas .wb')).toHaveCount(1); // the tablet-only note is off the Phone view
+  await page.locator('#canvas').scrollIntoViewIfNeeded();
   const box = await page.locator('#canvas').boundingBox();
   return { cell: box.width / 12, row: box.height / 6, widget: await page.locator('#canvas .wb').boundingBox() };
 }
