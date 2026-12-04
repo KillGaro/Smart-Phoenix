@@ -20,7 +20,7 @@ final class PairLinkTests: XCTestCase {
         XCTAssertEqual(link?.checkCode, "A1B2 C3D4")
     }
 
-    func testParsesTheSmart-PhoenixSchemeLink() {
+    func testParsesTheSmartPhoenixSchemeLink() {
         let raw = "smart-phoenix://pair?v=1&pc=Workstation&fp=\(fingerprint.uppercased())&port=8766&h=10.0.0.5&c=ABCDEFGHIJKLMNOPQRST"
         let link = PairLink(urlString: raw)
 
