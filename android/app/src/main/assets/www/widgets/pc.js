@@ -5,8 +5,8 @@ import { canKillAnywhere, dialEl, every } from './helpers.js';
 // ---------------------------------------------------------------- phone & PC
 // Your own HTML / CSS / JavaScript in a sandboxed iframe (no access to the panel, the agent or the phone). It gets
 // the panel's data through window.smartPhoenix: smartPhoenix.on('state' | 'push' | 'weather' | 'work' | 'quotas', fn),
-// smart-phoenix.data, and may ask for smart-phoenix.run(shortcutId), smart-phoenix.run(shortcutId, number) (for a key whose settings
-// give a value range, #677) or smart-phoenix.goto(page).
+// smartPhoenix.data, and may ask for smartPhoenix.run(shortcutId), smartPhoenix.run(shortcutId, number) (for a key whose settings
+// give a value range, #677) or smartPhoenix.goto(page).
 // A dragged slider calls run(id, value) for every move. The prelude sends one value per key at most every VALUE_GAP ms,
 // always the newest, and the last one when the moves stop, so the key ends where the slider did. The agent itself
 // refuses more than 4 values a second for one key (429). The pace runs on performance.now(), so a change of the wall
