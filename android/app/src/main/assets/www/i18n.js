@@ -7589,6 +7589,7 @@
       's.js.showMenu': 'Показать меню',
       's.pair.apkMissing': 'APK Smart-Phoenix ещё не опубликован',
       's.pair.apkMissingHint': 'Сначала соберите APK локально с помощью BUILD-APK.bat и установите его на телефон.',
+      's.approvals.codexTrust': 'Один раз: запустите новый сеанс Codex и доверьте хук Smart-Phoenix в <b>Настройки › Hooks</b> (настольное приложение) или через <code>/hooks</code> (CLI).',
       's.phoneStatus': 'Телефон…',
       's.unsavedChanges': 'Несохранённые изменения',
       's.restartApply': 'Перезапустить для применения',
