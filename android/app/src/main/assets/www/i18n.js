@@ -13227,8 +13227,8 @@
   // The custom HTML widget description is shown in both the settings editor and the widget catalog.
   CATALOG.ru = {
     ...(CATALOG.ru || {}),
-    "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.smart-phoenix.": "Ваш HTML, CSS и JavaScript в изолированной среде с данными компьютера через window.smart-phoenix.",
-    "HTML (with <style> and <script>; smart-phoenix.on('state', fn) gets the data)": "HTML (с <style> и <script>; smart-phoenix.on('state', fn) получает данные)"
+    "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.smartPhoenix.": "Ваш HTML, CSS и JavaScript в изолированной среде с данными компьютера через window.smart-phoenix.",
+    "HTML (with <style> and <script>; smartPhoenix.on('state', fn) gets the data)": "HTML (с <style> и <script>; smart-phoenix.on('state', fn) получает данные)"
   };
 
   const PANEL = {
