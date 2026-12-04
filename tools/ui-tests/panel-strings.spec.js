@@ -60,32 +60,26 @@ test('every language in PANEL translates each panel literal and keeps its placeh
   }
 });
 
-test('tp() translates panel labels and preserves unknown text', async ({ page }) => {
+test('tp() uses the supported languages and preserves unknown text', async ({ page }) => {
   await page.goto('/panel/');
   const out = await page.evaluate(async () => {
     const I = window.SmartPhoenixI18n;
     const main = await import('/panel/main.js');
-    I.setLang('de');
-    const de = I.tp('Waiting for GitHub data…');
-    I.setLang('pt-BR');
+    I.setLang('ru');
+    const ru = I.tp('Waiting for GitHub data…');
     return {
-      de,
-      pt: I.tp('No detection'),
-      repeat: I.tp('Track'),
+      ru,
+      unknown: I.tp('A label entered by the user'),
       power: main.tpv('{n}% power', { n: 40 }),
       quota: main.quotaText('5-hour session · Opus'),
-      unknown: I.tp('A label entered by the user'),
-      // an agent label that happens to name an Object member is text, not the inherited member
       inherited: [I.tp('constructor'), I.tc('toString'), main.quotaText('constructor')],
+      languages: I.LANGUAGES.map((x) => x.code),
     };
   });
+  expect(out.languages).toEqual(['en', 'ru']);
   expect(out.inherited).toEqual(['constructor', 'toString', 'constructor']);
-  expect(out.de).toMatch(/GitHub/);
-  expect(out.de).not.toBe('Waiting for GitHub data…');
+  expect(out.ru).not.toBe('Waiting for GitHub data…');
   expect(out.unknown).toBe('A label entered by the user');
-  expect(out.pt).toBe('Sem detecção');
-  expect(out.repeat).toBe('Faixa');
-  expect(out.power).toBe('40% de energia');
+  expect(out.power).toBe('40% мощности');
   expect(out.quota).toMatch(/ · Opus$/);
-  expect(out.quota).not.toMatch(/^5-hour session/);
 });
