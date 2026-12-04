@@ -14,7 +14,7 @@ on:
       draft:
         description: Create the release as a draft
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
@@ -71,6 +71,7 @@ jobs:
           ./gradlew assembleRelease --console=plain
           mkdir -p ../dist
           cp app/build/outputs/apk/release/app-release.apk "../dist/Smart-Phoenix-${{ needs.version.outputs.version }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk ../dist/Smart-Phoenix.apk
       - name: Remove the signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
@@ -186,11 +187,15 @@ jobs:
           name: release-apk
           path: dist
       - name: Verify APK
-        run: test -s dist/Smart-Phoenix-${{ needs.version.outputs.version }}.apk
+        run: |
+          test -s "dist/Smart-Phoenix-${{ needs.version.outputs.version }}.apk"
+          test -s dist/Smart-Phoenix.apk
       - name: Publish APK to public releases
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-        run: gh release create v${{ needs.version.outputs.version }} dist/Smart-Phoenix-${{ needs.version.outputs.version }}.apk --repo KillGaro/Smart-Phoenix-Releases --title Smart-Phoenix-${{ needs.version.outputs.version }} --notes Android-APK-release --target main
+        run: |
+          gh release create "v${{ needs.version.outputs.version }}" "dist/Smart-Phoenix-${{ needs.version.outputs.version }}.apk" --repo KillGaro/Smart-Phoenix-Releases --title "Smart-Phoenix-${{ needs.version.outputs.version }}" --notes Android-APK-release --target main
+          gh release upload "v${{ needs.version.outputs.version }}" dist/Smart-Phoenix.apk --repo KillGaro/Smart-Phoenix-Releases
 
   publish:
     needs: [version, apk, agent, checks]
