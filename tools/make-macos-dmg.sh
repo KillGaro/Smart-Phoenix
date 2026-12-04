@@ -74,7 +74,31 @@ EOF
     kb="$(du -sk "$stage" | cut -f1)"
     mb=$(( kb / 1024 * 14 / 10 + 24 ))
     rm -f "$dmg"
-    hdiutil create -volname "Smart-Phoenix $version" -srcfolder "$stage" -fs HFS+ -size "${mb}m" -format UDZO "$dmg" >/dev/null
+    # macOS runners can transiently return "Resource busy" while disk arbitration is settling.
+    # Build to a fresh temporary path and retry that specific transient error; publish the image
+    # atomically only after hdiutil has completed successfully.
+    tmp_dmg=""
+    cleanup_dmg() {
+      rm -rf "$stage"
+      [ -z "$tmp_dmg" ] || rm -f "$tmp_dmg"
+    }
+    trap cleanup_dmg EXIT
+    for attempt in 1 2 3; do
+      tmp_dmg="${dmg}.tmp.$.${attempt}"
+      rm -f "$tmp_dmg"
+      if hdiutil create -volname "Smart-Phoenix $version" -srcfolder "$stage" -fs HFS+ -size "${mb}m" -format UDZO "$tmp_dmg" >"$stage/hdiutil.log" 2>&1; then
+        mv -f "$tmp_dmg" "$dmg"
+        tmp_dmg=""
+        exit 0
+      fi
+      status=$?
+      cat "$stage/hdiutil.log" >&2
+      if [ "$attempt" -eq 3 ] || ! grep -qi "Resource busy" "$stage/hdiutil.log"; then
+        exit "$status"
+      fi
+      echo "hdiutil reported a transient busy resource; retrying (attempt $((attempt + 1))/3)" >&2
+      sleep "$attempt"
+    done
     ;;
   *) usage ;;
 esac
