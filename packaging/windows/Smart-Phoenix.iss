@@ -20,6 +20,9 @@
 #ifndef SourceNotices
   #error Pass /DSourceNotices=path\to\THIRD-PARTY-NOTICES.txt
 #endif
+#ifndef SourceWebView2Loader
+  #error Pass /DSourceWebView2Loader=path\to\WebView2Loader.dll
+#endif
 #ifndef OutDir
   #define OutDir "."
 #endif
@@ -60,6 +63,7 @@ Name: "autostart"; Description: "Start Smart-Phoenix with Windows"; Flags: unche
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceNotices}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceWebView2Loader}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 ; the same shortcuts scripts\install.ps1 and the tray menu make, so they recognise each other
