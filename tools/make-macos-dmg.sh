@@ -84,7 +84,7 @@ EOF
     }
     trap cleanup_dmg EXIT
     for attempt in 1 2 3; do
-      tmp_dmg="${dmg}.tmp.$.${attempt}"
+      tmp_dmg="${dmg%.dmg}.tmp.$.${attempt}.dmg"
       rm -f "$tmp_dmg"
       if hdiutil create -volname "Smart-Phoenix $version" -srcfolder "$stage" -fs HFS+ -size "${mb}m" -format UDZO "$tmp_dmg" >"$stage/hdiutil.log" 2>&1; then
         mv -f "$tmp_dmg" "$dmg"
