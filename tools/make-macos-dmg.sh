@@ -90,8 +90,9 @@ EOF
         mv -f "$tmp_dmg" "$dmg"
         tmp_dmg=""
         exit 0
+      else
+        status=$?
       fi
-      status=$?
       cat "$stage/hdiutil.log" >&2
       if [ "$attempt" -eq 3 ] || ! grep -qi "Resource busy" "$stage/hdiutil.log"; then
         exit "$status"
