@@ -54,6 +54,9 @@ test('a microphone that was already muted is not this button\'s to open', async 
 });
 
 test('the button and its answer are translated', async ({ page }) => {
+  // The UI test runner is Linux; use the Windows audio fixture so microphone devices are
+  // available (the portable Linux fixture intentionally exposes only system output).
+  await page.addInitScript(() => { window.__demoOs = 'windows'; });
   await page.goto('/panel/style.css');
   await page.evaluate(() => {
     localStorage.clear();
