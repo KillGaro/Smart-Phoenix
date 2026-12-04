@@ -116,13 +116,13 @@ test('a player that reports no position gets the words as a page, and a note why
   expect(errors).toEqual([]);
 });
 
-test('the widget speaks the panel language', async ({ page }) => {
-  await showPage(page, [{ id: 'l', type: 'lyrics', x: 0, y: 0, w: 12, h: 6, options: { lookup: false } }], { language: 'pt-BR' });
-  await expect(page.locator('.w-lyrics .w-title')).toHaveText('Letras sincronizadas');
-  await expect(page.locator('.w-lyrics .ly-note')).toHaveText('Ligue “Buscar letras no LRCLIB” nas opções deste widget');
-  await showPage(page, [{ id: 'l', type: 'lyrics', x: 0, y: 0, w: 12, h: 6, options: { lookup: false } }], { language: 'vi' });
-  await expect(page.locator('.w-lyrics .w-title')).toHaveText('Lời bài hát đồng bộ');
-  await expect(page.locator('.w-lyrics .ly-note')).toHaveText('Bật “Tra lời bài hát trên LRCLIB” trong tùy chọn của widget này');
+test('the widget uses the supported English interface language', async ({ page }) => {
+  await showPage(page, [{ id: 'l', type: 'lyrics', x: 0, y: 0, w: 12, h: 6, options: { lookup: false } }], { language: 'en' });
+  await expect(page.locator('.w-lyrics .w-title')).toHaveText('Synced lyrics');
+  await expect(page.locator('.w-lyrics .ly-note')).toHaveText('Turn on “Look up lyrics on LRCLIB” in this widget’s options');
+  await showPage(page, [{ id: 'l', type: 'lyrics', x: 0, y: 0, w: 12, h: 6, options: { lookup: false } }], { language: 'ru' });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect(page.locator('.w-lyrics .w-title')).toHaveText('Synced lyrics');
 });
 
 test('an answer to an older request does not replace the newer one (A → B → A)', async ({ page }) => {
