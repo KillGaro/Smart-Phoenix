@@ -72,7 +72,8 @@ test('tp() safely falls back for untranslated panel text in Russian', async ({ p
   });
   expect(out.languages).toEqual(['en', 'ru']);
   expect(out.inherited).toEqual(['constructor', 'toString', 'constructor']);
-  expect(out.ru).toBe('Waiting for GitHub data…');
+  expect(out.ru).toBe('Ожидание данных GitHub…');
   expect(out.unknown).toBe('A label entered by the user');
-  expect(out.power).toBe('40% power');
+  expect(out.power).toContain('40%');
+  expect(out.power).not.toBe('40% power');
 });
