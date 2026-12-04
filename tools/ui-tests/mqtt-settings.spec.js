@@ -114,7 +114,7 @@ test('the MQTT settings card renders in English', async ({ page }) => {
   await expect(page.locator('#mqttEnabledLabel')).toHaveText('Connect to an MQTT broker');
   await expect(page.locator('#mqttPasswordRemove')).toBeHidden();
   await expect(page.locator('#mqttCard label[data-i18n="s.mqtt.subs"]')).toHaveText('Subscriptions');
-  await expect(page.locator('#mqttSubAdd')).toHaveText('＋ Add subscription');
+  await expect(page.locator('#mqttSubAdd')).toHaveText('＋ Add a subscription');
 });
 
 test('the subscriptions are rows that can be edited, added and removed', async ({ page }) => {
