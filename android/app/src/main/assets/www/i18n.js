@@ -13754,9 +13754,9 @@
       'Let the phone start the games found outside Steam': 'Telefon może uruchamiać gry znalezione poza Steamem',
       'Ask before starting (tap a game twice)': 'Pytaj przed uruchomieniem (dotknij gry dwa razy)',
     },
-      'Your own HTML, CSS and JavaScript in a sandbox, fed with the PC\\'s data through window.smartPhoenix.': 'Свой HTML, CSS и JavaScript в изолированной среде с данными компьютера через window.smartPhoenix.',
-      'HTML (with <style> and <script>; smartPhoenix.on(\\'state\\', fn) gets the data)': 'HTML (с <style> и <script>; данные поступают через smartPhoenix.on(\\'state\\', fn))',
     ru: {
+      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.smartPhoenix.": 'Свой HTML, CSS и JavaScript в изолированной среде с данными компьютера через window.smartPhoenix.',
+      "HTML (with <style> and <script>; smartPhoenix.on('state', fn) gets the data)": "HTML (с <style> и <script>; данные поступают через smartPhoenix.on('state', fn))",
       'Steam friends': 'Друзья Steam',
       "See friends' avatars, online state, last seen time and current game (needs a Steam Web API key; see docs/STEAM.md).": 'Аватары друзей, статус в сети, время последней активности и текущая игра (нужен ключ Steam Web API; см. docs/STEAM.md).',
       'Show offline friends': 'Показывать друзей не в сети',
