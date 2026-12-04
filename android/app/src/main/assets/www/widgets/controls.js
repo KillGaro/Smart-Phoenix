@@ -79,7 +79,7 @@ async function micsOn() {
   catch (e) { if (!e.result?.mics) throw e; r = e.result; }
   const text = r.mics === 'unmuted' ? tp('Microphones unmuted') : r.mics === 'none' ? tp('No microphone muted by Smart-Phoenix to unmute')
     : tp('A microphone could not be unmuted');
-  toast(text, r.ok ? 'ok' : 'err', '', 4);
+  toast(text, r.ok ? 'ok' : 'err', '', 7);
 }
 function slider(label, send, max = 100) {
   const input = h('input', 'deck-slider'); input.type = 'range'; input.min = 0; input.max = max; input.step = 1;
