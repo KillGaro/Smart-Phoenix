@@ -345,6 +345,15 @@ app.MapGet("/api/pair", (HttpRequest req, ConfigStore cfg) =>
 // The MAC addresses of this computer's LAN adapters: the phone keeps them to wake this PC while the agent is not running.
 app.MapGet("/api/wake/macs", () => Results.Json(new { macs = WakeOnLan.LocalMacs() }));
 
+// First-run setup state and the stable APK download published by the release workflow.
+const string SmartPhoenixApkUrl = "https://github.com/KillGaro/Smart-Phoenix-Releases/releases/latest/download/Smart-Phoenix.apk";
+app.MapGet("/api/pair/state", (ConfigStore cfg) => Results.Json(new
+{
+    completed = cfg.Get().WifiPairingCompleted,
+    apk = SmartPhoenixApkUrl,
+    apkQr = PairingCodes.Svg(SmartPhoenixApkUrl),
+}));
+
 // Pairing without USB (see PairingCodes). Start and cancel are local only (settings page); the phone claims over Wi-Fi.
 app.MapPost("/api/pair/start", (ConfigStore cfg, PairingCodes codes) =>
 {
@@ -354,8 +363,7 @@ app.MapPost("/api/pair/start", (ConfigStore cfg, PairingCodes codes) =>
     var hosts = Lan.Addresses();
     var fingerprint = Lan.Fingerprint(lanCert);
     var link = PairingCodes.Link(Environment.MachineName, fingerprint, lanCfg.Port, hosts, code);
-    // No Smart-Phoenix release repository is configured in this fork; APK downloads are intentionally not linked here.
-    string? apk = null;
+    string apk = SmartPhoenixApkUrl;
     return Results.Json(new
     {
         enabled = true,
@@ -369,7 +377,7 @@ app.MapPost("/api/pair/start", (ConfigStore cfg, PairingCodes codes) =>
         link,
         qr = PairingCodes.Svg(link),
         app = apk,
-        appQr = apk is null ? null : PairingCodes.Svg(apk),
+        appQr = PairingCodes.Svg(apk),
     });
 });
 app.MapPost("/api/pair/cancel", (long attempt, PairingCodes codes) => { codes.Cancel(attempt); return Results.Ok(); });
@@ -1540,6 +1548,9 @@ public partial class Program
         var lan = cfg.Get().Lan;
         if (!lan.Enabled || code is null || !codes.Claim(code, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()))
             return Results.StatusCode(StatusCodes.Status403Forbidden);
+        var persistError = cfg.MarkWifiPairingCompleted();
+        if (persistError is not null)
+            log.LogError("Could not persist Wi-Fi pairing completion: {Error}", persistError);
         log.LogInformation("phone paired over Wi-Fi ({Model})", req.Headers["X-Smart-Phoenix-Model"].ToString());
         return Results.Json(new
         {
