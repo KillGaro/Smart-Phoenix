@@ -13224,6 +13224,13 @@
   // Panel text that the widgets write as English literals (titles, empty states, button names, metric labels). Like
   // the catalog it is keyed by the English text and `tp()` returns the English unchanged for a language that has no
   // entry, so a language can be filled in here without touching the widgets.
+  // The custom HTML widget description is shown in both the settings editor and the widget catalog.
+  CATALOG.ru = {
+    ...(CATALOG.ru || {}),
+    "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.smart-phoenix.": "Ваш HTML, CSS и JavaScript в изолированной среде с данными компьютера через window.smart-phoenix.",
+    "HTML (with <style> and <script>; smart-phoenix.on('state', fn) gets the data)": "HTML (с <style> и <script>; smart-phoenix.on('state', fn) получает данные)"
+  };
+
   const PANEL = {
     'pt-BR': {
       // Control Deck buttons, trackpad hint, moon phases and GPU chips
