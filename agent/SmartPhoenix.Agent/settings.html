@@ -3250,35 +3250,47 @@ function closeModal() {
   done?.();
 }
 
-// ---------------------------------------------------------------- pairing over Wi-Fi (no USB)
-let pairAttempt = 0; // the dialog's current attempt: late answers from an older one are ignored
+// ---------------------------------------------------------------- first-run APK download and Wi-Fi pairing
+let pairAttempt = 0;
+const qrImage = (markup) => 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(markup)));
+
+async function showFirstRunWizard() {
+  let state;
+  try { state = await (await fetch('/api/pair/state', { cache: 'no-store' })).json(); }
+  catch (_) { toast(t('s.js.pairFailed'), true); return; }
+  if (state.completed) return;
+
+  const next = h('button', { class: 'btn primary', onclick: () => pairOverWifi() }, 'Далее');
+  $('modalBody').replaceChildren(
+    h('h3', {}, 'Шаг 1. Установите Smart-Phoenix на телефон'),
+    h('p', { class: 'hint' }, 'Отсканируйте QR-код камерой телефона, скачайте APK и установите приложение.'),
+    h('div', { class: 'pair-qr' },
+      h('img', { src: qrImage(state.apkQr), alt: 'QR-код загрузки Smart-Phoenix APK' }),
+      h('a', { href: state.apk, target: '_blank', rel: 'noopener' }, 'Скачать APK')),
+    h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:16px' }, next));
+  $('modal').hidden = false;
+}
+
 async function pairOverWifi() {
   const mine = ++pairAttempt;
   let r;
-  try { r = await (await fetch('/api/pair/start', { method: 'POST' })).json(); } catch (_) { toast(t('s.js.pairFailed'), true); return; }
+  try { r = await (await fetch('/api/pair/start', { method: 'POST' })).json(); }
+  catch (_) { toast(t('s.js.pairFailed'), true); return; }
   const cancel = () => fetch('/api/pair/cancel?attempt=' + encodeURIComponent(r.attempt), { method: 'POST' }).catch(() => {});
-  if (mine !== pairAttempt) { if (r.enabled) cancel(); return; } // started again meanwhile
+  if (mine !== pairAttempt) { if (r.enabled) cancel(); return; }
   if (!r.enabled) {
     toast(t(r.configured ? 's.wifi.restartFirst' : 's.wifi.turnOnFirst'), true);
     return;
   }
-  const svg = (markup) => 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(markup)));
   const left = h('b', {}, '');
   const pairBox = h('div', { class: 'pair-qr' },
-    h('b', {}, t('s.wifi.step2')),
-    h('img', { src: svg(r.qr), alt: t('s.pair.qr') }),
+    h('b', {}, 'Шаг 2. Подключите телефон по Wi-Fi'),
+    h('img', { src: qrImage(r.qr), alt: t('s.pair.qr') }),
     h('small', { class: 'hint' }, t('s.wifi.step2Hint'), h('b', {}, r.check), '. ', left));
   $('modalBody').replaceChildren(
     h('h3', {}, t('s.pair.title', { pc: r.pc })),
-    h('p', { class: 'hint', style: 'margin:0' }, t('s.wifi.noCableHint')),
-    h('div', { class: 'pair-qrs' },
-      r.appQr ? h('div', { class: 'pair-qr' },
-        h('b', {}, t('s.wifi.step1')),
-        h('img', { src: svg(r.appQr), alt: t('s.pair.downloadQr') }),
-        h('small', { class: 'hint' }, t('s.wifi.step1Hint'))) : h('div', { class: 'pair-qr' },
-        h('b', {}, t('s.pair.apkMissing')),
-        h('small', { class: 'hint' }, t('s.pair.apkMissingHint'))),
-      pairBox),
+    h('p', { class: 'hint', style: 'margin:0' }, 'USB-кабель и режим разработчика не нужны. Телефон и компьютер должны быть в одной сети Wi-Fi или подключены к Tailscale.'),
+    pairBox,
     h('p', { class: 'hint', style: 'margin:0' }, r.hosts.length
       ? t('s.pair.hosts', { hosts: r.hosts.join(', '), port: r.port })
       : t('s.pair.noHosts')),
@@ -3286,9 +3298,15 @@ async function pairOverWifi() {
       h('button', { class: 'btn sm', onclick: () => { navigator.clipboard?.writeText(r.link); toast(t('s.js.pairLinkCopied')); } }, t('s.pair.copy'))));
   const tick = async () => {
     try {
-      const s = await (await fetch('/api/pair/status')).json();
-      if (mine !== pairAttempt) return; // this dialog was closed (and maybe a new one opened) while waiting
-      if (s.claims > r.claims) { onModalClose = () => { pairAttempt++; clearInterval(timer); }; closeModal(); toast(t('s.js.pairedWifi')); return; }
+      const status = await (await fetch('/api/pair/status')).json();
+      if (mine !== pairAttempt) return;
+      if (status.claims > r.claims) {
+        clearInterval(timer);
+        onModalClose = () => { pairAttempt++; };
+        closeModal();
+        toast(t('s.js.pairedWifi'));
+        return;
+      }
     } catch (_) { }
     if (mine !== pairAttempt) return;
     const ms = r.expiresAt - Date.now();
@@ -5495,11 +5513,10 @@ route();
 applyLanguageUi(window.SmartPhoenixI18n?.getPref() || 'auto');
 fitLeads();
 const startupPairRequested = new URLSearchParams(location.search).get('pair') === '1';
-load().then(() => {
+load().then(async () => {
   if (!startupPairRequested) return;
   history.replaceState(null, '', location.pathname + location.hash);
-  // The desktop startup flow explicitly requests Wi-Fi pairing, even if a phone is already connected.
-  pairOverWifi();
+  await showFirstRunWizard();
 });
 setInterval(loadInfo, 5000);
 
