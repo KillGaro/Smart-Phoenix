@@ -186,6 +186,13 @@ jobs:
           $version = ([regex]'<Version>([^<]+)</Version>').Match((Get-Content -Raw agent/SmartPhoenix.Agent/SmartPhoenix.Agent.csproj)).Groups[1].Value
           ./tools/make-windows-installer.ps1 -Exe out/SmartPhoenixAgent.exe -Version $version -OutDir "$env:RUNNER_TEMP/installer"
           ./tools/test-windows-installer.ps1 -Setup "$env:RUNNER_TEMP/installer/Smart-Phoenix-$version-win-x64-setup.exe" -Version $version
+      - name: Upload Windows installer
+        if: matrix.rid == 'win-x64'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smart-phoenix-windows-installer
+          path: ${{ runner.temp }}/installer/Smart-Phoenix-*-win-x64-setup.exe
+          if-no-files-found: error
       - name: Smoke test the single-file agent (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
