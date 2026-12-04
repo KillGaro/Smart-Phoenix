@@ -573,6 +573,15 @@ test('the settings page loads and its sections open', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('desktop startup opens the Wi-Fi QR pairing dialog even when a phone is already connected', async ({ page }) => {
+  // The demo API reports connected: true by default. Startup pairing must not be suppressed by an existing session.
+  await page.goto('/settings/?pair=1');
+  await expect(page.locator('#modal')).toBeVisible();
+  await expect(page.locator('#modalBody h3')).toHaveText('Pair a phone with DEMO-PC');
+  await expect(page.locator('#modalBody .pair-qr img')).toHaveCount(2);
+  await expect.poll(() => page.evaluate(() => location.search)).toBe('');
+});
+
 test('pairing over Wi-Fi shows both QR codes and cancels the code when closed', async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 1280, height: 860 });
