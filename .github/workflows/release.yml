@@ -9,6 +9,14 @@ name: release
 # The macOS agent is signed with Smart-Phoenix's own certificate, MACOS_SIGNING_P12_BASE64 and MACOS_SIGNING_P12_PASSWORD
 # (tools/make-macos-signing-cert.sh); without them the workflow stops too.
 on:
+  # Publish automatically after a version bump reaches main. The release workflow still
+  # runs all checks and requires the signing/publishing secrets before it can publish.
+  push:
+    branches: [main]
+    paths:
+      - "agent/SmartPhoenix.Agent/SmartPhoenix.Agent.csproj"
+      - "android/app/build.gradle.kts"
+      - ".github/workflows/release.yml"
   workflow_dispatch:
     inputs:
       draft:
