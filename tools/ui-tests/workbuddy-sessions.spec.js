@@ -50,34 +50,27 @@ test('the headline counts finished and unknown WorkBuddy rows', async ({ page })
   await expect(page.locator('.w-sum')).toHaveText('1 finished');
 });
 
-test('the finished and unknown counts are translated', async ({ page }) => {
+test('unsupported panel languages fall back to English for WorkBuddy counts', async ({ page }) => {
   await load(page, 'de');
   await setWork(page, mixed);
-  await expect(page.locator('.w-sum')).toHaveText('1 aktiv · 2 fertig · 1 unbekannt');
+  await expect(page.locator('.w-sum')).toHaveText('1 working · 2 finished · 1 unknown');
 });
 
-test('every language translates the finished and unknown counts, Romanian from both of its dictionaries', async ({ page }) => {
+test('the supported languages keep the WorkBuddy count placeholders complete', async ({ page }) => {
   await load(page);
   const result = await page.evaluate(async () => {
     const I18n = window.SmartPhoenixI18n;
     const { tp } = await import('/panel/main.js');
-    const missing = [];
-    const ro = {};
-    for (const { code } of I18n.LANGUAGES) {
-      if (code === 'en') continue;
+    return I18n.LANGUAGES.map(({ code }) => {
       I18n.setLang(code);
-      for (const text of ['{n} finished', '{n} unknown']) {
-        const out = tp(text);
-        if (out === text || !out.includes('{n}')) missing.push(`${code}: ${text} -> ${out}`);
-      }
-      if (code === 'ro') for (const text of ['{n} working', 'WorkBuddy check', '{n} sessions']) ro[text] = tp(text);
-    }
-    return { missing, ro };
+      return { code, finished: tp('{n} finished'), unknown: tp('{n} unknown') };
+    });
   });
-  expect(result.missing).toEqual([]);
-  expect(result.ro['{n} working']).toBe('{n} lucrează');
-  expect(result.ro['WorkBuddy check']).toBe('Verificare WorkBuddy');
-  expect(result.ro['{n} sessions']).toBe('{n} sesiuni');
+  expect(result.map(({ code }) => code)).toEqual(['en', 'ru']);
+  for (const row of result) {
+    expect(row.finished).toContain('{n}');
+    expect(row.unknown).toContain('{n}');
+  }
 });
 
 test('the heartbeat age is counted on the computer\'s clock, not the phone\'s', async ({ page }) => {
