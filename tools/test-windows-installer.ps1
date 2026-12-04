@@ -29,6 +29,7 @@ function Install([string]$tasks, [string]$switch = 'TASKS') {
 Get-Process SmartPhoenixAgent -ErrorAction SilentlyContinue | Stop-Process -Force
 Install 'autostart'
 Assert (Test-Path -LiteralPath $exe) 'SmartPhoenixAgent.exe is in %LOCALAPPDATA%\Smart-Phoenix\app'
+Assert (Test-Path -LiteralPath (Join-Path $app 'WebView2Loader.dll')) 'the WebView2 native loader is installed beside the agent'
 Assert (Test-Path -LiteralPath (Join-Path $app 'THIRD-PARTY-NOTICES.txt')) 'the third-party notices are installed'
 Assert (Test-Path -LiteralPath $programs) 'the Start Menu shortcut exists'
 Assert (Test-Path -LiteralPath $startup) 'the Start-with-Windows shortcut exists (task chosen)'
