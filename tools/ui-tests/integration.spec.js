@@ -586,7 +586,7 @@ for (const [mode, rainy] of [['daily', true], ['hourly', true], ['daily', false]
         const main = await import('./main.js');
         await main.loadConfig();
       });
-      await expect(page.locator('.fc > .empty')).toHaveText(language === 'ar' ? 'الطقس غير متاح' : 'Weather unavailable');
+      await expect(page.locator('.fc > .empty')).toHaveText(language === 'ru' ? 'Погода недоступна' : 'Weather unavailable');
       await expect(fc).toHaveClass(/\bvert\b/);
       const [outer, inner] = await page.evaluate(() => ['.fc', '.fc > .empty'].map((s) => document.querySelector(s).getBoundingClientRect().width));
       expect(Math.abs(outer - inner), 'unavailable message width').toBeLessThanOrEqual(1);
