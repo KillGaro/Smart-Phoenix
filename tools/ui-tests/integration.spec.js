@@ -71,6 +71,8 @@ test('a timer in a stack rings when another page is active', async ({ page }) =>
   await page.goto('/panel/');
   await expect(page.locator('#dots i')).toHaveCount(3);
   await page.locator('.w-stack .w-timer').getByRole('button', { name: '1m' }).click();
+  // Release focus from the timer button so ArrowRight is handled by panel page navigation.
+  await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#dots i').nth(2)).toHaveClass('on');
