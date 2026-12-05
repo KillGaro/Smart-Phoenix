@@ -30,7 +30,25 @@ public static class AppPaths
     public static readonly string LogPath = Path.Combine(LocalDir, "agent.log");
 
     /// <summary>Where install scripts put the agent; self-update only works for this copy.</summary>
-    public static readonly string InstallDir = Path.Combine(LocalDir, "app");
+    public static readonly string InstallDir = GetInstallDir();
+
+    private static string GetInstallDir()
+    {
+        var fallback = Path.Combine(LocalDir, "app");
+        if (!OperatingSystem.IsWindows()) return fallback;
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Smart-Phoenix");
+            var configured = key?.GetValue("InstallDir") as string;
+            return !string.IsNullOrWhiteSpace(configured) && Path.IsPathFullyQualified(configured)
+                ? Path.GetFullPath(configured)
+                : fallback;
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or IOException or UnauthorizedAccessException)
+        {
+            return fallback;
+        }
+    }
 
     internal static bool TryWriteIgnoredUsb(string outputPath, string? configPath = null)
     {
