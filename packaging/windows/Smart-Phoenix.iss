@@ -33,9 +33,9 @@ AppName=Smart-Phoenix
 AppVersion={#AppVersion}
 AppVerName=Smart-Phoenix {#AppVersion}
 AppPublisher=Smart-Phoenix
-AppPublisherURL=https://github.com/ersinkoc/phonebox
-AppSupportURL=https://github.com/ersinkoc/phonebox/issues
-AppUpdatesURL=https://github.com/ersinkoc/phonebox/releases
+AppPublisherURL=https://github.com/KillGaro/Smart-Phoenix
+AppSupportURL=https://github.com/KillGaro/Smart-Phoenix/issues
+AppUpdatesURL=https://github.com/KillGaro/Smart-Phoenix/releases
 DefaultDirName={localappdata}\Smart-Phoenix\app
 DisableDirPage=no
 DisableProgramGroupPage=yes
@@ -50,6 +50,9 @@ UninstallDisplayName=Smart-Phoenix
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+WizardSizePercent=110
+WizardImageBackColor=clBlue
+WizardSmallImageBackColor=clBlue
 ; the agent is stopped by hand (see [Code]); the Restart Manager would ask the user to close it
 ; Setup restores the last install's tasks over /TASKS, so a task could never be unticked from the command line
 UsePreviousTasks=no
