@@ -73,7 +73,7 @@ Name: "{userstartup}\Smart-Phoenix"; Filename: "{app}\SmartPhoenixAgent.exe"; Wo
 
 [Registry]
 ; AppPaths.InstallDir reads this value so self-updates target the selected installation directory.
-Root: HKCU; Subkey: "Software\\Smart-Phoenix"; ValueType: string; ValueName: "InstallDir"; ValueData: "{app}"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Smart-Phoenix"; ValueType: string; ValueName: "InstallDir"; ValueData: "{app}"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\SmartPhoenixAgent.exe"; WorkingDir: "{app}"; Description: "Start Smart-Phoenix now"; Flags: nowait postinstall skipifsilent
