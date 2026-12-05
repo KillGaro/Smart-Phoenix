@@ -28,7 +28,7 @@ $registeredInstallDir = (Get-ItemProperty -Path $installKey -Name InstallDir -Er
 $app = if ($registeredInstallDir -and [IO.Path]::IsPathFullyQualified($registeredInstallDir)) {
     [IO.Path]::GetFullPath($registeredInstallDir)
 } else {
-    Join-Path $env:LOCALAPPDATA 'Smart-Phoenix\app'
+    Join-Path $env:LOCALAPPDATA 'Smart-Phoenix'
 }
 $exe = Join-Path $app 'SmartPhoenixAgent.exe'
 
