@@ -104,17 +104,12 @@ begin
   WizardForm.PageNameLabel.Font.Color := $00F5F7FF;
   WizardForm.PageDescriptionLabel.Font.Name := 'Segoe UI';
   WizardForm.PageDescriptionLabel.Font.Color := $00C9D8F2;
-  WizardForm.BeveledLabel.Font.Color := $008FADD8;
   WizardForm.DirEdit.Color := $001D1208;
   WizardForm.DirEdit.Font.Color := $00F5F7FF;
-  WizardForm.ComponentsList.Color := $001D1208;
-  WizardForm.ComponentsList.Font.Color := $00F5F7FF;
   WizardForm.TasksList.Color := $001D1208;
   WizardForm.TasksList.Font.Color := $00F5F7FF;
   WizardForm.ReadyMemo.Color := $001D1208;
   WizardForm.ReadyMemo.Font.Color := $00F5F7FF;
-  WizardForm.InfoAfterMemo.Color := $001D1208;
-  WizardForm.InfoAfterMemo.Font.Color := $00F5F7FF;
   WizardForm.NextButton.Font.Name := 'Segoe UI';
   WizardForm.NextButton.Font.Style := [fsBold];
   WizardForm.NextButton.Font.Color := $00FFFFFF;
