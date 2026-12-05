@@ -1160,6 +1160,12 @@
       return json(await config(), 200, { 'X-Config-Version': String(cfgVersion()) });
     }
     if (path === '/api/info') return json({ version: VERSION, os: 'windows', sensors: { lhm: 'connected' }, configPath: 'browser storage (demo)', logPath: '—', adb: 'demo', connected: true, devices: ['DEMO0001'], appMissing: [], usbProblem: null, webviewProblem: null });
+    // First-run wizard state: the demo uses a visual placeholder QR, never a real pairing credential.
+    if (path === '/api/pair/state') {
+      const apk = 'https://github.com/KillGaro/Smart-Phoenix-Releases/releases/latest/download/Smart-Phoenix.apk';
+      const apkQr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><rect width="29" height="29" fill="#fff"/><path d="M2 2h7v7H2zM20 2h7v7h-7zM2 20h7v7H2zM12 2h2v2h-2zM16 6h2v2h-2zM12 12h5v5h-5zM20 20h2v2h-2zM24 24h3v3h-3z" fill="#000"/></svg>';
+      return json({ completed: false, apk, apkQr });
+    }
     // Pairing over Wi-Fi: a placeholder pattern instead of real QR codes (the demo has no agent to pair with)
     if (path === '/api/pair/start' && method === 'POST') {
       const box = (label) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><rect width="29" height="29" fill="#fff"/>${
