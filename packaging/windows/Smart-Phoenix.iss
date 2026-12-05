@@ -96,18 +96,27 @@ procedure StyleWizard;
 begin
   { Match the desktop application's midnight-blue / cyan / violet palette. }
   WizardForm.Color := $00130A06;
+  { Modern Inno Setup draws several nested page surfaces; color each parent, not only the outer form. }
+  WizardForm.MainPanel.Color := $00130A06;
+  WizardForm.InnerPage.Color := $00130A06;
+  WizardForm.OuterNotebook.Color := $00130A06;
+  WizardForm.InnerNotebook.Color := $00130A06;
+  WizardForm.Bevel.Color := $00301B12;
   WizardForm.Font.Name := 'Segoe UI';
   WizardForm.Font.Color := $00F5F7FF;
   WizardForm.PageNameLabel.Font.Name := 'Segoe UI';
   WizardForm.PageNameLabel.Font.Size := 13;
   WizardForm.PageNameLabel.Font.Style := [fsBold];
   WizardForm.PageNameLabel.Font.Color := $00F5F7FF;
+  WizardForm.PageNameLabel.Color := $00130A06;
   WizardForm.PageDescriptionLabel.Font.Name := 'Segoe UI';
   WizardForm.PageDescriptionLabel.Font.Color := $00C9D8F2;
+  WizardForm.PageDescriptionLabel.Color := $00130A06;
   WizardForm.DirEdit.Color := $001D1208;
   WizardForm.DirEdit.Font.Color := $00F5F7FF;
   WizardForm.ReadyMemo.Color := $001D1208;
   WizardForm.ReadyMemo.Font.Color := $00F5F7FF;
+  WizardForm.ReadyMemo.BorderStyle := bsNone;
   WizardForm.NextButton.Font.Name := 'Segoe UI';
   WizardForm.NextButton.Font.Style := [fsBold];
   WizardForm.NextButton.Font.Color := $00FFFFFF;
