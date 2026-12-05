@@ -99,9 +99,6 @@ begin
   { Modern Inno Setup draws several nested page surfaces; color each parent, not only the outer form. }
   WizardForm.MainPanel.Color := $00130A06;
   WizardForm.InnerPage.Color := $00130A06;
-  WizardForm.OuterNotebook.Color := $00130A06;
-  WizardForm.InnerNotebook.Color := $00130A06;
-  WizardForm.Bevel.Color := $00301B12;
   WizardForm.Font.Name := 'Segoe UI';
   WizardForm.Font.Color := $00F5F7FF;
   WizardForm.PageNameLabel.Font.Name := 'Segoe UI';
