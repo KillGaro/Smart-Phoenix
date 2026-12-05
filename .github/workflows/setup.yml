@@ -21,6 +21,6 @@ jobs:
       - uses: actions/checkout@v4
       - shell: pwsh
         run: |
-          $issues = Invoke-ScriptAnalyzer -Path setup.ps1, scripts/install.ps1 -Severity Error, ParseError
+          $issues = @('setup.ps1', 'scripts/install.ps1') | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Severity Error, ParseError }
           if ($issues) { $issues | Format-List; exit 1 }
           .\tools\test-windows-setup-phone.ps1
