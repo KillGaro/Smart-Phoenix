@@ -82,6 +82,7 @@ async function openUpright(page, pages) {
   await page.goto('/settings/#pages');
   await expect(page.locator('#canvas .wb')).toHaveCount(2);
   await page.locator('#screenSeg [data-screen="upright"]').click();
+  await page.locator('#canvas').scrollIntoViewIfNeeded();
 }
 
 test('the editor shows the automatic upright layout, and the first move makes it the page\'s own', async ({ page }) => {

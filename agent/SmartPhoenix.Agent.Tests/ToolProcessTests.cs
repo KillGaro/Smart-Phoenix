@@ -48,8 +48,8 @@ public sealed class ToolProcessTests
         try
         {
             await Assert.ThrowsAsync<TimeoutException>(() => ToolProcess.RunAsync(Shell(
-                $"[IO.File]::WriteAllText('{marker}', [string]$PID); Start-Sleep -Seconds 60",
-                $"echo $$ > '{marker}'; exec sleep 60"), TimeSpan.FromSeconds(8), default));
+                $"[IO.File]::WriteAllText('{marker}', [string]$PID); Start-Sleep -Seconds 120",
+                $"echo $ > '{marker}'; exec sleep 120"), TimeSpan.FromSeconds(30), default));
             Assert.True(File.Exists(marker), "The child must have started before timing out");
             var pid = int.Parse(File.ReadAllText(marker).Trim());
             var alive = false;

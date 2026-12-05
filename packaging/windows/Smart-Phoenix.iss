@@ -1,8 +1,7 @@
 ; Smart-Phoenix for Windows: a per-user installer (no administrator needed) built by tools/make-windows-installer.ps1.
 ;
-; It installs into %LOCALAPPDATA%\Smart-Phoenix\app, the folder the agent's own updater and scripts\install.ps1 use
-; (AppPaths.InstallDir), so a copy installed here updates itself from the GitHub release like any other install. The folder
-; is fixed on purpose (no folder page): the updater only replaces an agent that runs from it.
+; The install folder is selectable. The installer stores it in HKCU\\Software\\Smart-Phoenix\\InstallDir,
+; which AppPaths.InstallDir reads so the self-updater replaces the copy in the selected folder.
 ; Settings (%APPDATA%\Smart-Phoenix) and the log are kept when Smart-Phoenix is uninstalled, as scripts\uninstall.ps1 does without -Purge.
 ;
 ; Needs Inno Setup 6.3 or later (ArchitecturesAllowed=x64compatible). Defines passed with /D:
@@ -20,6 +19,9 @@
 #ifndef SourceNotices
   #error Pass /DSourceNotices=path\to\THIRD-PARTY-NOTICES.txt
 #endif
+#ifndef SourceWebView2Loader
+  #error Pass /DSourceWebView2Loader=path\to\WebView2Loader.dll
+#endif
 #ifndef OutDir
   #define OutDir "."
 #endif
@@ -31,11 +33,11 @@ AppName=Smart-Phoenix
 AppVersion={#AppVersion}
 AppVerName=Smart-Phoenix {#AppVersion}
 AppPublisher=Smart-Phoenix
-AppPublisherURL=https://github.com/ersinkoc/phonebox
-AppSupportURL=https://github.com/ersinkoc/phonebox/issues
-AppUpdatesURL=https://github.com/ersinkoc/phonebox/releases
-DefaultDirName={localappdata}\Smart-Phoenix\app
-DisableDirPage=yes
+AppPublisherURL=https://github.com/KillGaro/Smart-Phoenix
+AppSupportURL=https://github.com/KillGaro/Smart-Phoenix/issues
+AppUpdatesURL=https://github.com/KillGaro/Smart-Phoenix/releases
+DefaultDirName={localappdata}\Smart-Phoenix
+DisableDirPage=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -48,6 +50,12 @@ UninstallDisplayName=Smart-Phoenix
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+WizardImageFile=..\..\branding\installer-wizard.bmp
+WizardSmallImageFile=..\..\branding\installer-small.bmp
+WizardImageStretch=no
+WizardSizePercent=110
+WizardImageBackColor=clNavy
+WizardSmallImageBackColor=clNavy
 ; the agent is stopped by hand (see [Code]); the Restart Manager would ask the user to close it
 ; Setup restores the last install's tasks over /TASKS, so a task could never be unticked from the command line
 UsePreviousTasks=no
@@ -56,15 +64,22 @@ RestartApplications=no
 
 [Tasks]
 Name: "autostart"; Description: "Start Smart-Phoenix with Windows"; Flags: unchecked
+Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceNotices}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceWebView2Loader}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 ; the same shortcuts scripts\install.ps1 and the tray menu make, so they recognise each other
 Name: "{userprograms}\Smart-Phoenix"; Filename: "{app}\SmartPhoenixAgent.exe"; WorkingDir: "{app}"; Comment: "Smart-Phoenix agent"
+Name: "{autodesktop}\Smart-Phoenix"; Filename: "{app}\SmartPhoenixAgent.exe"; WorkingDir: "{app}"; Comment: "Smart-Phoenix agent"; Tasks: desktopicon
 Name: "{userstartup}\Smart-Phoenix"; Filename: "{app}\SmartPhoenixAgent.exe"; WorkingDir: "{app}"; Comment: "Smart-Phoenix agent"; Tasks: autostart
+
+[Registry]
+; AppPaths.InstallDir reads this value so self-updates target the selected installation directory.
+Root: HKCU; Subkey: "Software\Smart-Phoenix"; ValueType: string; ValueName: "InstallDir"; ValueData: "{app}"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\SmartPhoenixAgent.exe"; WorkingDir: "{app}"; Description: "Start Smart-Phoenix now"; Flags: nowait postinstall skipifsilent
@@ -76,6 +91,43 @@ Type: filesandordirs; Name: "{app}"
 Type: files; Name: "{userstartup}\Smart-Phoenix.lnk"
 
 [Code]
+
+procedure StyleWizard;
+begin
+  { Match the desktop application's midnight-blue / cyan / violet palette. }
+  WizardForm.Color := $00130A06;
+  { Modern Inno Setup draws several nested page surfaces; color each parent, not only the outer form. }
+  WizardForm.MainPanel.Color := $00130A06;
+  WizardForm.InnerPage.Color := $00130A06;
+  WizardForm.Font.Name := 'Segoe UI';
+  WizardForm.Font.Color := $00F5F7FF;
+  WizardForm.PageNameLabel.Font.Name := 'Segoe UI';
+  WizardForm.PageNameLabel.Font.Size := 13;
+  WizardForm.PageNameLabel.Font.Style := [fsBold];
+  WizardForm.PageNameLabel.Font.Color := $00F5F7FF;
+  WizardForm.PageNameLabel.Color := $00130A06;
+  WizardForm.PageDescriptionLabel.Font.Name := 'Segoe UI';
+  WizardForm.PageDescriptionLabel.Font.Color := $00C9D8F2;
+  WizardForm.PageDescriptionLabel.Color := $00130A06;
+  WizardForm.DirEdit.Color := $001D1208;
+  WizardForm.DirEdit.Font.Color := $00F5F7FF;
+  WizardForm.ReadyMemo.Color := $001D1208;
+  WizardForm.ReadyMemo.Font.Color := $00F5F7FF;
+  WizardForm.ReadyMemo.BorderStyle := bsNone;
+  WizardForm.NextButton.Font.Name := 'Segoe UI';
+  WizardForm.NextButton.Font.Style := [fsBold];
+  WizardForm.NextButton.Font.Color := $00FFFFFF;
+  WizardForm.BackButton.Font.Name := 'Segoe UI';
+  WizardForm.BackButton.Font.Color := $00D9E8FF;
+  WizardForm.CancelButton.Font.Name := 'Segoe UI';
+  WizardForm.CancelButton.Font.Color := $00D9E8FF;
+end;
+
+procedure InitializeWizard;
+begin
+  StyleWizard;
+end;
+
 procedure StopAgent;
 var
   Code: Integer;
@@ -86,12 +138,6 @@ end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  // /DIR could point the app folder anywhere, and uninstalling deletes it: only the folder the agent updates itself in is accepted
-  if CompareText(ExpandConstant('{app}'), ExpandConstant('{localappdata}\Smart-Phoenix\app')) <> 0 then
-  begin
-    Result := 'Smart-Phoenix installs only into ' + ExpandConstant('{localappdata}\Smart-Phoenix\app') + ' (the folder it updates itself in).';
-    Exit;
-  end;
   StopAgent;
   Result := '';
 end;

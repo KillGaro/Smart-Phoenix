@@ -31,6 +31,9 @@ test('Connect keeps the section open and shows the sign-in link under its button
   const link = page.locator('#spotifyConn #spotifyResult a');
   await expect(link).toHaveAttribute('href', 'https://accounts.spotify.com/authorize?client_id=abc');
   await expect(page.locator('#spotifyConn')).toHaveAttribute('open', '');
+  // The sign-in link is appended below the connection buttons. Scroll it into view before
+  // asserting viewport intersection; toBeInViewport itself does not scroll the page.
+  await link.scrollIntoViewIfNeeded();
   await expect(link).toBeInViewport();
 });
 

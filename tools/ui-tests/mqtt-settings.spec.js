@@ -109,12 +109,12 @@ test('Revert brings the password field back to what is saved', async ({ page }) 
   expect(await page.evaluate(() => 'password' in cfg.mqtt)).toBe(false);
 });
 
-test('the card is translated (German)', async ({ page }) => {
-  await open(page, { ...config(), display: { language: 'de', theme: 'default' } });
-  await expect(page.locator('#mqttEnabledLabel')).toHaveText('Mit einem MQTT-Broker verbinden');
+test('the MQTT settings card renders in English', async ({ page }) => {
+  await open(page, { ...config(), display: { language: 'en', theme: 'default' } });
+  await expect(page.locator('#mqttEnabledLabel')).toHaveText('Connect to an MQTT broker');
   await expect(page.locator('#mqttPasswordRemove')).toBeHidden();
-  await expect(page.locator('#mqttCard label[data-i18n="s.mqtt.subs"]')).toHaveText('Abonnements');
-  await expect(page.locator('#mqttSubAdd')).toHaveText('＋ Abonnement hinzufügen');
+  await expect(page.locator('#mqttCard label[data-i18n="s.mqtt.subs"]')).toHaveText('Subscriptions');
+  await expect(page.locator('#mqttSubAdd')).toHaveText('＋ Add a subscription');
 });
 
 test('the subscriptions are rows that can be edited, added and removed', async ({ page }) => {

@@ -409,6 +409,12 @@
       'w.noEvents': 'No upcoming events',
 
       // Settings UI
+      's.js.refreshPanel': 'Refresh panel',
+      's.js.toggleNavigation': 'Toggle navigation',
+      's.js.hideMenu': 'Hide menu',
+      's.js.showMenu': 'Show menu',
+      's.pair.apkMissing': 'Smart-Phoenix APK not published',
+      's.pair.apkMissingHint': 'Build the APK locally using BUILD-APK.bat and install it on the phone first.',
       's.phoneStatus': 'Phone…',
       's.unsavedChanges': 'Unsaved changes',
       's.restartApply': 'Restart to apply',
@@ -7577,6 +7583,13 @@
       'w.noMedia': 'Ничего не играет',
       'w.noEvents': 'Нет ближайших событий',
 
+      's.js.refreshPanel': 'Обновить панель',
+      's.js.toggleNavigation': 'Переключить навигацию',
+      's.js.hideMenu': 'Скрыть меню',
+      's.js.showMenu': 'Показать меню',
+      's.pair.apkMissing': 'APK Smart-Phoenix ещё не опубликован',
+      's.pair.apkMissingHint': 'Сначала соберите APK локально с помощью BUILD-APK.bat и установите его на телефон.',
+      's.approvals.codexTrust': 'Один раз: запустите новый сеанс Codex и доверьте хук Smart-Phoenix в <b>Настройки › Hooks</b> (настольное приложение) или через <code>/hooks</code> (CLI).',
       's.phoneStatus': 'Телефон…',
       's.unsavedChanges': 'Несохранённые изменения',
       's.restartApply': 'Перезапустить для применения',
@@ -13211,6 +13224,13 @@
   // Panel text that the widgets write as English literals (titles, empty states, button names, metric labels). Like
   // the catalog it is keyed by the English text and `tp()` returns the English unchanged for a language that has no
   // entry, so a language can be filled in here without touching the widgets.
+  // The custom HTML widget description is shown in both the settings editor and the widget catalog.
+  CATALOG.ru = {
+    ...(CATALOG.ru || {}),
+    "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.smartPhoenix.": "Ваш HTML, CSS и JavaScript в изолированной среде с данными компьютера через window.smart-phoenix.",
+    "HTML (with <style> and <script>; smartPhoenix.on('state', fn) gets the data)": "HTML (с <style> и <script>; smart-phoenix.on('state', fn) получает данные)"
+  };
+
   const PANEL = {
     'pt-BR': {
       // Control Deck buttons, trackpad hint, moon phases and GPU chips
@@ -13742,6 +13762,8 @@
       'Ask before starting (tap a game twice)': 'Pytaj przed uruchomieniem (dotknij gry dwa razy)',
     },
     ru: {
+      "Your own HTML, CSS and JavaScript in a sandbox, fed with the PC's data through window.smartPhoenix.": 'Свой HTML, CSS и JavaScript в изолированной среде с данными компьютера через window.smartPhoenix.',
+      "HTML (with <style> and <script>; smartPhoenix.on('state', fn) gets the data)": "HTML (с <style> и <script>; данные поступают через smartPhoenix.on('state', fn))",
       'Steam friends': 'Друзья Steam',
       "See friends' avatars, online state, last seen time and current game (needs a Steam Web API key; see docs/STEAM.md).": 'Аватары друзей, статус в сети, время последней активности и текущая игра (нужен ключ Steam Web API; см. docs/STEAM.md).',
       'Show offline friends': 'Показывать друзей не в сети',

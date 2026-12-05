@@ -61,6 +61,8 @@ public sealed class AgentConfig
     public ChargeConfig Charge { get; set; } = new();
     /// <summary>Per-phone settings when several phones use this agent: a name and which pages each one shows.</summary>
     public List<PhoneConfig> Phones { get; set; } = [];
+    /// <summary>Persisted marker: the first-run Wi-Fi phone setup has completed.</summary>
+    public bool WifiPairingCompleted { get; set; }
     /// <summary>iCalendar feeds for the Agenda widget; the URLs are secrets and never go to the phone.</summary>
     public List<CalendarSource> Calendars { get; set; } = [];
     /// <summary>RSS and Atom feeds for the Feeds widget; like the calendars, the addresses never go to the phone.</summary>
@@ -913,6 +915,15 @@ public sealed partial class ConfigStore(string path)
             }
             return _config;
         }
+    }
+
+    /// <summary>Persist that the first-run Wi-Fi pairing wizard has completed.</summary>
+    public string? MarkWifiPairingCompleted()
+    {
+        var cfg = Get();
+        if (cfg.WifiPairingCompleted) return null;
+        cfg.WifiPairingCompleted = true;
+        return Save(JsonSerializer.Serialize(cfg, WriteOpts), Version);
     }
 
     /// <summary>Save refused: the file changed after the caller loaded it (<see cref="Save"/> with an expected version).</summary>

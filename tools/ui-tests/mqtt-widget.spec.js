@@ -108,10 +108,10 @@ test('rows beyond the widget height can be scrolled to', async ({ page }) => {
   await expect(list.locator('.mq-row').last()).toBeInViewport();
 });
 
-test('the widget is in the catalog and the panel speaks the language (German)', async ({ page }) => {
-  await open(page, { ...config({}, { mqtt: { enabled: false } }), display: { language: 'de' } });
-  await expect(widget(page).locator('.mq-text')).toHaveText('Schalten Sie MQTT in Einstellungen › Allgemein › MQTT ein.');
-  await expect(widget(page).locator('.mq-last')).toContainText('Letzte Nachricht');
+test('the widget is in the catalog and the panel speaks English', async ({ page }) => {
+  await open(page, { ...config({}, { mqtt: { enabled: false } }), display: { language: 'en' } });
+  await expect(widget(page).locator('.mq-text')).toHaveText('Turn on MQTT in Settings › General › MQTT.');
+  await expect(widget(page).locator('.mq-last')).toContainText('Last message');
   const catalog = await page.evaluate(async () => (await (await fetch('/widgets.json')).json()).find((w) => w.type === 'mqtt'));
   expect(catalog.category).toBe('Web & data');
   expect(catalog.options.map((o) => o.key)).toEqual(['title', 'keys', 'actions', 'control']);

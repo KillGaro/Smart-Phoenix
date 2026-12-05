@@ -573,7 +573,22 @@ test('the settings page loads and its sections open', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('pairing over Wi-Fi shows both QR codes and cancels the code when closed', async ({ page }) => {
+test('desktop startup opens the sequential first-run wizard even when a phone is already connected', async ({ page }) => {
+  // The demo reports an existing phone connection; first-run setup must still start with the APK screen.
+  await page.goto('/settings/?pair=1');
+  await expect(page.locator('#modal')).toBeVisible();
+  await expect(page.locator('#modalBody h3')).toHaveText('Шаг 1. Установите Smart-Phoenix на телефон');
+  await expect(page.locator('#modalBody .pair-qr img')).toHaveCount(1);
+  await expect(page.locator('#modalBody a[href*="Smart-Phoenix-Releases"]')).toHaveAttribute('href', /Smart-Phoenix\.apk$/);
+  await expect.poll(() => page.evaluate(() => location.search)).toBe('');
+
+  await page.getByRole('button', { name: 'Далее' }).click();
+  await expect(page.locator('#modalBody h3')).toHaveText('Pair a phone with DEMO-PC');
+  await expect(page.locator('#modalBody .pair-qr img')).toHaveCount(1);
+  await expect(page.locator('#modalBody .pair-qr')).toContainText('Шаг 2. Подключите телефон по Wi-Fi');
+});
+
+test('manual Wi-Fi pairing shows its single QR code and cancels the code when closed', async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto('/settings/#general');
@@ -586,10 +601,11 @@ test('pairing over Wi-Fi shows both QR codes and cancels the code when closed', 
   await page.locator('#lanPair').click();
   await expect(page.locator('#modal')).toBeVisible();
   await expect(page.locator('#modalBody h3')).toHaveText('Pair a phone with DEMO-PC');
-  await expect(page.locator('#modalBody .pair-qr img')).toHaveCount(2);
-  await expect(page.locator('#modalBody .pair-qr').nth(1)).toContainText(/Expires in [45]:\d\d/);
+  await expect(page.locator('#modalBody .pair-qr img')).toHaveCount(1);
+  await expect(page.locator('#modalBody .pair-qr')).toContainText('Шаг 2. Подключите телефон по Wi-Fi');
+  await expect(page.locator('#modalBody .pair-qr')).toContainText(/Expires in [45]:\d\d/);
   await expect(page.locator('#modalBody')).toContainText('192.168.1.20, 100.101.102.103');
-  await expect(page.locator('#modalBody .pair-qr').nth(1)).toContainText('confirm the code DE40 0001');
+  await expect(page.locator('#modalBody .pair-qr')).toContainText('confirm the code DE40 0001');
   await page.screenshot({ path: 'test-results/pair-dialog.png' });
   await page.locator('#modalClose').click();
   await expect.poll(() => page.evaluate(() => window.__calls)).toContain('POST /api/pair/cancel?attempt=1');
@@ -730,11 +746,11 @@ test('the pairing page hands a checked link to the app and clears it from the ad
   const fp = 'ab'.repeat(32);
   await page.goto(`/pair/#v=1&pc=Desk%20PC&fp=${fp}&port=8766&h=192.168.1.10,100.64.0.7&c=${'A'.repeat(22)}&extra=%23x;y`);
   await expect(page.locator('#pc')).toHaveText('Desk PC');
-  await expect(page.locator('#hosts')).toHaveText('192.168.1.10, 100.64.0.7 (port 8766)');
+  await expect(page.locator('#hosts')).toHaveText('192.168.1.10, 100.64.0.7 (порт 8766)');
   await expect(page.locator('#check')).toHaveText('ABAB ABAB');
   const href = await page.locator('#open').getAttribute('href');
   expect(href).toBe(`intent://pair?v=1&pc=Desk%20PC&fp=${fp}&port=8766&h=192.168.1.10%2C100.64.0.7&c=${'A'.repeat(22)}`
-    + '#Intent;scheme=smart-phoenix;package=com.smartphoenix.panel;S.browser_fallback_url=https%3A%2F%2Fersinkoc.github.io%2Fsmart-phoenix%2Fpair%2F%3Fcannot-open%3D1;end');
+    + '#Intent;scheme=smart-phoenix;package=com.smartphoenix.panel;S.browser_fallback_url=https%3A%2F%2Fkillgaro.github.io%2FSmart-Phoenix%2Fpair%2F%3Fcannot-open%3D1;end');
   // the button stays pinned to the app's package; the plain link is a separate choice for browsers that open a store (#175)
   await expect(page.locator('#plainWrap')).toBeVisible();
   expect(await page.locator('#plain').getAttribute('href')).toBe(`smart-phoenix://pair?v=1&pc=Desk%20PC&fp=${fp}&port=8766&h=192.168.1.10%2C100.64.0.7&c=${'A'.repeat(22)}`);
@@ -754,7 +770,7 @@ test('the pairing page hands a checked link to the app and clears it from the ad
   await expect(page.locator('#bad')).toBeVisible();
   await page.goto('about:blank');
   await page.goto(`/pair/#v=1&pc=x&fp=${fp}&port=8766&h=192.168.1.10,8.8.8.8&c=${'A'.repeat(22)}`); // a public address is dropped
-  await expect(page.locator('#hosts')).toHaveText('192.168.1.10 (port 8766)');
+  await expect(page.locator('#hosts')).toHaveText('192.168.1.10 (порт 8766)');
   expect(await page.locator('#open').getAttribute('href')).toContain('&h=192.168.1.10&');
   await page.goto('about:blank');
   await page.goto(`/pair/#v=1&pc=x&fp=${fp}&port=8766&h=8.8.8.8&c=${'A'.repeat(22)}`);
@@ -767,9 +783,9 @@ test('the pairing page hands a checked link to the app and clears it from the ad
   await page.goto('about:blank');
   await page.goto(`/pair/${fallback.search}${fallback.hash}`);
   await expect(page.locator('#cannotOpen')).toBeVisible();
-  await expect(page.getByRole('heading', { name: "The Smart-Phoenix app didn't open" })).toBeVisible();
-  await expect(page.locator('#cannotOpen')).toContainText("If Smart-Phoenix isn't installed yet");
-  await expect(page.getByRole('link', { name: 'Download the app' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Не удалось открыть приложение Smart-Phoenix' })).toBeVisible();
+  await expect(page.locator('#cannotOpen')).toContainText('Если Smart-Phoenix ещё не установлено');
+  await expect(page.getByRole('link', { name: 'Скачать приложение для Android' })).toBeVisible();
   await expect(page.locator('#bad')).toBeHidden();
   await expect(page.locator('#ok')).toBeHidden();
   expect(page.url()).toBe(new URL('/pair/', baseURL).href);
