@@ -34,7 +34,7 @@ public static class AppPaths
 
     private static string GetInstallDir()
     {
-        var fallback = Path.Combine(LocalDir, "app");
+        var fallback = LocalDir;
         if (!OperatingSystem.IsWindows()) return fallback;
         try
         {
