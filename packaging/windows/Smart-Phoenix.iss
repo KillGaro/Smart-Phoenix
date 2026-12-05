@@ -113,8 +113,8 @@ begin
   WizardForm.TasksList.Font.Color := $00F5F7FF;
   WizardForm.ReadyMemo.Color := $001D1208;
   WizardForm.ReadyMemo.Font.Color := $00F5F7FF;
-  WizardForm.FinishedMemo.Color := $001D1208;
-  WizardForm.FinishedMemo.Font.Color := $00F5F7FF;
+  WizardForm.InfoAfterMemo.Color := $001D1208;
+  WizardForm.InfoAfterMemo.Font.Color := $00F5F7FF;
   WizardForm.NextButton.Font.Name := 'Segoe UI';
   WizardForm.NextButton.Font.Style := [fsBold];
   WizardForm.NextButton.Font.Color := $00FFFFFF;
