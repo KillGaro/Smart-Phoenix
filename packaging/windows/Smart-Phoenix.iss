@@ -106,8 +106,6 @@ begin
   WizardForm.PageDescriptionLabel.Font.Color := $00C9D8F2;
   WizardForm.DirEdit.Color := $001D1208;
   WizardForm.DirEdit.Font.Color := $00F5F7FF;
-  WizardForm.TasksList.Color := $001D1208;
-  WizardForm.TasksList.Font.Color := $00F5F7FF;
   WizardForm.ReadyMemo.Color := $001D1208;
   WizardForm.ReadyMemo.Font.Color := $00F5F7FF;
   WizardForm.NextButton.Font.Name := 'Segoe UI';
