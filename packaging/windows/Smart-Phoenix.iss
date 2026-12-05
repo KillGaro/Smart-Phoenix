@@ -1,8 +1,7 @@
 ; Smart-Phoenix for Windows: a per-user installer (no administrator needed) built by tools/make-windows-installer.ps1.
 ;
-; It installs into %LOCALAPPDATA%\Smart-Phoenix\app, the folder the agent's own updater and scripts\install.ps1 use
-; (AppPaths.InstallDir), so a copy installed here updates itself from the GitHub release like any other install. The folder
-; is fixed on purpose (no folder page): the updater only replaces an agent that runs from it.
+; The install folder is selectable. The installer stores it in HKCU\\Software\\Smart-Phoenix\\InstallDir,
+; which AppPaths.InstallDir reads so the self-updater replaces the copy in the selected folder.
 ; Settings (%APPDATA%\Smart-Phoenix) and the log are kept when Smart-Phoenix is uninstalled, as scripts\uninstall.ps1 does without -Purge.
 ;
 ; Needs Inno Setup 6.3 or later (ArchitecturesAllowed=x64compatible). Defines passed with /D:
@@ -38,7 +37,7 @@ AppPublisherURL=https://github.com/ersinkoc/phonebox
 AppSupportURL=https://github.com/ersinkoc/phonebox/issues
 AppUpdatesURL=https://github.com/ersinkoc/phonebox/releases
 DefaultDirName={localappdata}\Smart-Phoenix\app
-DisableDirPage=yes
+DisableDirPage=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -59,6 +58,7 @@ RestartApplications=no
 
 [Tasks]
 Name: "autostart"; Description: "Start Smart-Phoenix with Windows"; Flags: unchecked
+Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -68,7 +68,12 @@ Source: "{#SourceWebView2Loader}"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 ; the same shortcuts scripts\install.ps1 and the tray menu make, so they recognise each other
 Name: "{userprograms}\Smart-Phoenix"; Filename: "{app}\SmartPhoenixAgent.exe"; WorkingDir: "{app}"; Comment: "Smart-Phoenix agent"
+Name: "{autodesktop}\Smart-Phoenix"; Filename: "{app}\SmartPhoenixAgent.exe"; WorkingDir: "{app}"; Comment: "Smart-Phoenix agent"; Tasks: desktopicon
 Name: "{userstartup}\Smart-Phoenix"; Filename: "{app}\SmartPhoenixAgent.exe"; WorkingDir: "{app}"; Comment: "Smart-Phoenix agent"; Tasks: autostart
+
+[Registry]
+; AppPaths.InstallDir reads this value so self-updates target the selected installation directory.
+Root: HKCU; Subkey: "Software\\Smart-Phoenix"; ValueType: string; ValueName: "InstallDir"; ValueData: "{app}"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\SmartPhoenixAgent.exe"; WorkingDir: "{app}"; Description: "Start Smart-Phoenix now"; Flags: nowait postinstall skipifsilent
@@ -90,12 +95,6 @@ end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  // /DIR could point the app folder anywhere, and uninstalling deletes it: only the folder the agent updates itself in is accepted
-  if CompareText(ExpandConstant('{app}'), ExpandConstant('{localappdata}\Smart-Phoenix\app')) <> 0 then
-  begin
-    Result := 'Smart-Phoenix installs only into ' + ExpandConstant('{localappdata}\Smart-Phoenix\app') + ' (the folder it updates itself in).';
-    Exit;
-  end;
   StopAgent;
   Result := '';
 end;
