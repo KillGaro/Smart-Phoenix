@@ -91,6 +91,44 @@ Type: filesandordirs; Name: "{app}"
 Type: files; Name: "{userstartup}\Smart-Phoenix.lnk"
 
 [Code]
+
+procedure StyleWizard;
+begin
+  { Match the desktop application's midnight-blue / cyan / violet palette. }
+  WizardForm.Color := $00130A06;
+  WizardForm.Font.Name := 'Segoe UI';
+  WizardForm.Font.Color := $00F5F7FF;
+  WizardForm.PageNameLabel.Font.Name := 'Segoe UI';
+  WizardForm.PageNameLabel.Font.Size := 13;
+  WizardForm.PageNameLabel.Font.Style := [fsBold];
+  WizardForm.PageNameLabel.Font.Color := $00F5F7FF;
+  WizardForm.PageDescriptionLabel.Font.Name := 'Segoe UI';
+  WizardForm.PageDescriptionLabel.Font.Color := $00C9D8F2;
+  WizardForm.BeveledLabel.Font.Color := $008FADD8;
+  WizardForm.DirEdit.Color := $001D1208;
+  WizardForm.DirEdit.Font.Color := $00F5F7FF;
+  WizardForm.ComponentsList.Color := $001D1208;
+  WizardForm.ComponentsList.Font.Color := $00F5F7FF;
+  WizardForm.TasksList.Color := $001D1208;
+  WizardForm.TasksList.Font.Color := $00F5F7FF;
+  WizardForm.ReadyMemo.Color := $001D1208;
+  WizardForm.ReadyMemo.Font.Color := $00F5F7FF;
+  WizardForm.FinishedMemo.Color := $001D1208;
+  WizardForm.FinishedMemo.Font.Color := $00F5F7FF;
+  WizardForm.NextButton.Font.Name := 'Segoe UI';
+  WizardForm.NextButton.Font.Style := [fsBold];
+  WizardForm.NextButton.Font.Color := $00FFFFFF;
+  WizardForm.BackButton.Font.Name := 'Segoe UI';
+  WizardForm.BackButton.Font.Color := $00D9E8FF;
+  WizardForm.CancelButton.Font.Name := 'Segoe UI';
+  WizardForm.CancelButton.Font.Color := $00D9E8FF;
+end;
+
+procedure InitializeWizard;
+begin
+  StyleWizard;
+end;
+
 procedure StopAgent;
 var
   Code: Integer;
