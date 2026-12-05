@@ -23,7 +23,13 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 . (Join-Path $PSScriptRoot 'install-apk.ps1')
-$app = Join-Path $env:LOCALAPPDATA 'Smart-Phoenix\app'
+$installKey = 'HKCU:\Software\Smart-Phoenix'
+$registeredInstallDir = (Get-ItemProperty -Path $installKey -Name InstallDir -ErrorAction SilentlyContinue).InstallDir
+$app = if ($registeredInstallDir -and [IO.Path]::IsPathFullyQualified($registeredInstallDir)) {
+    [IO.Path]::GetFullPath($registeredInstallDir)
+} else {
+    Join-Path $env:LOCALAPPDATA 'Smart-Phoenix\app'
+}
 $exe = Join-Path $app 'SmartPhoenixAgent.exe'
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) { throw '.NET 10 SDK is required: winget install Microsoft.DotNet.SDK.10' }
