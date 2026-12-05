@@ -54,9 +54,8 @@ WizardImageFile=..\..\branding\installer-wizard.bmp
 WizardSmallImageFile=..\..\branding\installer-small.bmp
 WizardImageStretch=no
 WizardSizePercent=110
-WizardSizePercent=110
-WizardImageBackColor=clBlue
-WizardSmallImageBackColor=clBlue
+WizardImageBackColor=clNavy
+WizardSmallImageBackColor=clNavy
 ; the agent is stopped by hand (see [Code]); the Restart Manager would ask the user to close it
 ; Setup restores the last install's tasks over /TASKS, so a task could never be unticked from the command line
 UsePreviousTasks=no
