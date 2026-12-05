@@ -11,7 +11,14 @@ Get-Process SmartPhoenixAgent -ErrorAction SilentlyContinue | Stop-Process -Forc
 Remove-Item (Join-Path ([Environment]::GetFolderPath('Startup')) 'Smart-Phoenix.lnk') -ErrorAction SilentlyContinue
 Remove-Item (Join-Path ([Environment]::GetFolderPath('Programs')) 'Smart-Phoenix.lnk') -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 500
-Remove-Item (Join-Path $env:LOCALAPPDATA 'Smart-Phoenix') -Recurse -Force -ErrorAction SilentlyContinue
+$installKey = 'HKCU:\Software\Smart-Phoenix'
+$installDir = (Get-ItemProperty -Path $installKey -Name InstallDir -ErrorAction SilentlyContinue).InstallDir
+if (-not $installDir) { $installDir = Join-Path $env:LOCALAPPDATA 'Smart-Phoenix\app' }
+if ([IO.Path]::IsPathFullyQualified($installDir)) {
+    Remove-Item -LiteralPath $installDir -Recurse -Force -ErrorAction SilentlyContinue
+}
+Remove-Item -Path $installKey -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Smart-Phoenix.lnk') -ErrorAction SilentlyContinue
 Write-Host 'Agent removed.'
 
 if ($Purge) {
