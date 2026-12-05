@@ -573,16 +573,22 @@ test('the settings page loads and its sections open', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('desktop startup opens the Wi-Fi QR pairing dialog even when a phone is already connected', async ({ page }) => {
-  // The demo API reports connected: true by default. Startup pairing must not be suppressed by an existing session.
+test('desktop startup opens the sequential first-run wizard even when a phone is already connected', async ({ page }) => {
+  // The demo reports an existing phone connection; first-run setup must still start with the APK screen.
   await page.goto('/settings/?pair=1');
   await expect(page.locator('#modal')).toBeVisible();
-  await expect(page.locator('#modalBody h3')).toHaveText('Pair a phone with DEMO-PC');
-  await expect(page.locator('#modalBody .pair-qr img')).toHaveCount(2);
+  await expect(page.locator('#modalBody h3')).toHaveText('Шаг 1. Установите Smart-Phoenix на телефон');
+  await expect(page.locator('#modalBody .pair-qr img')).toHaveCount(1);
+  await expect(page.locator('#modalBody a[href*="Smart-Phoenix-Releases"]')).toHaveAttribute('href', /Smart-Phoenix\.apk$/);
   await expect.poll(() => page.evaluate(() => location.search)).toBe('');
+
+  await page.getByRole('button', { name: 'Далее' }).click();
+  await expect(page.locator('#modalBody h3')).toHaveText('Pair a phone with DEMO-PC');
+  await expect(page.locator('#modalBody .pair-qr img')).toHaveCount(1);
+  await expect(page.locator('#modalBody .pair-qr')).toContainText('Шаг 2. Подключите телефон по Wi-Fi');
 });
 
-test('pairing over Wi-Fi shows both QR codes and cancels the code when closed', async ({ page }) => {
+test('manual Wi-Fi pairing shows its single QR code and cancels the code when closed', async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto('/settings/#general');
@@ -595,10 +601,11 @@ test('pairing over Wi-Fi shows both QR codes and cancels the code when closed', 
   await page.locator('#lanPair').click();
   await expect(page.locator('#modal')).toBeVisible();
   await expect(page.locator('#modalBody h3')).toHaveText('Pair a phone with DEMO-PC');
-  await expect(page.locator('#modalBody .pair-qr img')).toHaveCount(2);
-  await expect(page.locator('#modalBody .pair-qr').nth(1)).toContainText(/Expires in [45]:\d\d/);
+  await expect(page.locator('#modalBody .pair-qr img')).toHaveCount(1);
+  await expect(page.locator('#modalBody .pair-qr')).toContainText('Шаг 2. Подключите телефон по Wi-Fi');
+  await expect(page.locator('#modalBody .pair-qr')).toContainText(/Expires in [45]:\d\d/);
   await expect(page.locator('#modalBody')).toContainText('192.168.1.20, 100.101.102.103');
-  await expect(page.locator('#modalBody .pair-qr').nth(1)).toContainText('confirm the code DE40 0001');
+  await expect(page.locator('#modalBody .pair-qr')).toContainText('confirm the code DE40 0001');
   await page.screenshot({ path: 'test-results/pair-dialog.png' });
   await page.locator('#modalClose').click();
   await expect.poll(() => page.evaluate(() => window.__calls)).toContain('POST /api/pair/cancel?attempt=1');
